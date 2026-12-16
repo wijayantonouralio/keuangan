@@ -108,18 +108,18 @@
 - Create: `src/features/receipt/ocr.ts`
 - Create: `src/features/receipt/parse-receipt.ts`
 - Modify: `package.json`
-- Generate during build: `public/ocr/worker.min.js`, `public/ocr/tesseract-core*.wasm.js`, and `public/ocr/lang/{eng,ind}.traineddata.gz`
+- Generate during build: `public/ocr/worker.min.js`, the baseline/SIMD/relaxed-SIMD LSTM JavaScript and WebAssembly runtime pairs, license notices, and `public/ocr/lang/{eng,ind}.traineddata.gz`
 
 **Interfaces:**
 - Produces: `ReceiptFields = { date?: string; merchant?: string; amount?: number; rawText: string }`.
 - Produces: `prepareReceiptOcr(onProgress: (progress: number) => void): Promise<void>`, `readReceipt(file: File): Promise<ReceiptFields>`, and `stopReceiptOcr(): Promise<void>`.
 - Produces: `parseReceiptText(text: string): ReceiptFields`.
 
-- [ ] Add a build preparation script that copies Tesseract.js 7.0.0's worker and all four core runtime variants into `public/ocr/`, downloads `eng` and `ind` LSTM models from the pinned `tessdata_fast` 4.1.0 release, and writes compressed model files into `public/ocr/lang/`.
+- [ ] Add a build preparation script that copies Tesseract.js 7.0.0's worker and the baseline, SIMD, and relaxed-SIMD LSTM JavaScript/WebAssembly runtime pairs into `public/ocr/`, downloads `eng` and `ind` LSTM models from the pinned `tessdata_fast` 4.1.0 release, writes compressed model files into `public/ocr/lang/`, and copies the Apache license notices for the redistributed worker/core/models.
 - [ ] Add `prepare:ocr` and make it run before `vite build`, so local and GitHub Actions builds create the same self-hosted OCR assets.
 - [ ] Initialize one browser worker for `['ind', 'eng']` when the app starts, using `workerPath`, `corePath`, and `langPath` built from `import.meta.env.BASE_URL`; surface progress and errors to the caller. Mark receipt OCR ready only after the worker and both language models have loaded, so OCR needs no network after app startup. Do not use default CDN URLs.
 - [ ] Implement `parseReceiptText(text: string): ReceiptFields`: prefer explicit final-total labels (`TOTAL BAYAR`, `GRAND TOTAL`, `TOTAL`, `JUMLAH BAYAR`), parse Indonesian rupiah separators into a positive integer, parse common calendar dates, and return a merchant candidate separately. Leave fields undefined when parsing is ambiguous; do not guess a category.
-- [ ] Run `npm run build`; inspect `dist/ocr/` and confirm worker, core, and both model files are emitted. Build with the GitHub project base and confirm all OCR runtime paths include it.
+- [ ] Run `npm run build`; inspect `dist/ocr/` and confirm worker, core LSTM runtime pairs, license notices, and both model files are emitted. Task 5 verifies the assembled runtime paths from the production bundle under the GitHub project base.
 
 ### Task 5: Connect photo upload, review, saving, and final Pages handoff
 
