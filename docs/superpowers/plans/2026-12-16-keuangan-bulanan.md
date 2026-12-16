@@ -38,10 +38,12 @@
 **Files:**
 - Create: `package.json`
 - Create: `package-lock.json`
+- Create: `.gitignore`
 - Create: `index.html`
 - Create: `vite.config.ts`
 - Create: `tsconfig.json`
 - Create: `src/main.tsx`
+- Create: `src/vite-env.d.ts`
 - Create: `src/App.tsx`
 - Create: `src/styles.css`
 - Create: `.github/workflows/deploy-pages.yml`
