@@ -14,6 +14,7 @@
   "description": "Catatan keuangan bulanan pribadi",
   "dependencies": {
     "idb": "8.0.4",
+    "jspdf": "^4.2.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tesseract.js": "7.0.0"

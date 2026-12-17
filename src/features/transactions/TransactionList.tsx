@@ -1,5 +1,6 @@
 import type { Transaction } from '../../domain/transaction';
 import { formatRupiah } from '../../domain/money';
+import { useEffect, useState } from 'react';
 
 interface TransactionListProps {
   transactions: Transaction[];
@@ -13,6 +14,23 @@ function formatDate(value: string): string {
     day: 'numeric',
     month: 'short',
   }).format(new Date(year, month - 1, day));
+}
+
+function ReceiptThumbnail({ image }: { image: Blob }) {
+  const [url, setUrl] = useState('');
+
+  useEffect(() => {
+    const nextUrl = URL.createObjectURL(image);
+    setUrl(nextUrl);
+    return () => URL.revokeObjectURL(nextUrl);
+  }, [image]);
+
+  if (!url) return null;
+  return (
+    <a className="receipt-thumbnail" href={url} target="_blank" rel="noreferrer">
+      <img src={url} alt="Foto struk" />
+    </a>
+  );
 }
 
 export function TransactionList({ transactions, onEdit, onDelete }: TransactionListProps) {
@@ -43,6 +61,9 @@ export function TransactionList({ transactions, onEdit, onDelete }: TransactionL
                 {transaction.category}
                 {transaction.note ? ` · ${transaction.note}` : ''}
               </span>
+              {transaction.receiptImage && (
+                <ReceiptThumbnail image={transaction.receiptImage} />
+              )}
             </div>
             <strong className={`transaction-amount ${transaction.type}`}>
               {transaction.type === 'income' ? '+' : '−'} {formatRupiah(transaction.amount)}

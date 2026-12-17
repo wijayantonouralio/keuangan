@@ -5,6 +5,8 @@ interface MonthDashboardProps {
   monthKey: string;
   summary: MonthlySummary;
   onShiftMonth: (offset: number) => void;
+  onDownloadPdf: () => void;
+  isDownloadingPdf: boolean;
 }
 
 function formatMonth(monthKey: string): string {
@@ -15,7 +17,13 @@ function formatMonth(monthKey: string): string {
   }).format(new Date(year, month - 1, 1));
 }
 
-export function MonthDashboard({ monthKey, summary, onShiftMonth }: MonthDashboardProps) {
+export function MonthDashboard({
+  monthKey,
+  summary,
+  onShiftMonth,
+  onDownloadPdf,
+  isDownloadingPdf,
+}: MonthDashboardProps) {
   return (
     <section className="monthly-overview" aria-labelledby="month-title">
       <div className="month-toolbar">
@@ -26,6 +34,14 @@ export function MonthDashboard({ monthKey, summary, onShiftMonth }: MonthDashboa
           </h2>
         </div>
         <div className="month-navigation" aria-label="Pilih bulan">
+          <button
+            className="secondary-button pdf-button"
+            type="button"
+            onClick={onDownloadPdf}
+            disabled={isDownloadingPdf}
+          >
+            {isDownloadingPdf ? 'Menyiapkan PDF…' : 'Unduh PDF'}
+          </button>
           <button
             className="icon-button"
             type="button"

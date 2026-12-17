@@ -18,6 +18,9 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  background:
+    radial-gradient(circle at top left, rgb(220 235 220 / 45%), transparent 24rem),
+    #f6f7f2;
 }
 
 button,
@@ -32,7 +35,7 @@ button {
 }
 
 .app-shell {
-  width: min(100% - 32px, 1060px);
+  width: min(100% - 32px, 1120px);
   margin: 0 auto;
   padding: 52px 0 80px;
 }
@@ -147,6 +150,170 @@ h1 {
 .month-navigation {
   display: flex;
   gap: 8px;
+}
+
+.pdf-button {
+  min-height: 42px;
+  white-space: nowrap;
+}
+
+.app-navigation {
+  display: flex;
+  gap: 8px;
+  margin: -12px 0 24px;
+  overflow-x: auto;
+  padding: 4px;
+  border: 1px solid #e2e8e0;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.app-navigation button {
+  min-height: 40px;
+  flex: 1;
+  border: 0;
+  border-radius: 10px;
+  color: #64736b;
+  background: transparent;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.app-navigation button.active {
+  color: #fff;
+  background: #23533e;
+}
+
+.planning-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: 24px;
+}
+
+.planning-panel {
+  min-height: 320px;
+  padding: 26px;
+  border: 1px solid #e2e8e0;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgb(35 58 46 / 5%);
+}
+
+.planning-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.planning-summary div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f3f7f2;
+}
+
+.planning-summary span {
+  color: #68766f;
+  font-size: 0.78rem;
+}
+
+.planning-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planning-item {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(180px, 0.8fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  border-top: 1px solid #edf0eb;
+}
+
+.planning-item-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.planning-item-main span,
+.planning-item-main time {
+  color: #718078;
+  font-size: 0.78rem;
+}
+
+.planning-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.progress-copy {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #66756d;
+  font-size: 0.75rem;
+}
+
+.progress-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #edf1ec;
+}
+
+.progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #4d8064;
+}
+
+.planning-amount {
+  color: #315543;
+  white-space: nowrap;
+}
+
+.status-pill {
+  justify-self: start;
+  padding: 6px 9px;
+  border-radius: 999px;
+  color: #6b5d2c;
+  background: #faf5df;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.status-pill.progress {
+  color: #315543;
+  background: #edf5ee;
+}
+
+.status-pill.done {
+  color: #5d456e;
+  background: #f2edf6;
+}
+
+.planning-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.planning-actions button {
+  border: 0;
+  border-radius: 7px;
+  color: #587467;
+  background: transparent;
+  font-size: 0.76rem;
 }
 
 .icon-button {
@@ -514,6 +681,82 @@ h1 {
   margin-top: 18px;
 }
 
+.entry-prompt .receipt-button {
+  width: 100%;
+  margin-top: 9px;
+}
+
+.receipt-dropzone {
+  display: flex;
+  min-height: 180px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 14px;
+  border: 1px dashed #9ab5a4;
+  border-radius: 14px;
+  color: #365747;
+  background: #f7faf6;
+  text-align: center;
+  cursor: pointer;
+}
+
+.receipt-dropzone input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.receipt-dropzone.disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.receipt-dropzone small {
+  max-width: 250px;
+  color: #7a867f;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.receipt-preview {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  object-fit: contain;
+  background: #eef2ec;
+}
+
+.receipt-status {
+  color: #66756d;
+  font-size: 0.82rem;
+}
+
+.receipt-cancel {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.receipt-thumbnail {
+  width: 54px;
+  height: 54px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #edf1ec;
+}
+
+.receipt-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 @media (max-width: 840px) {
   .workspace-grid {
     grid-template-columns: 1fr;
@@ -522,11 +765,32 @@ h1 {
   .entry-column {
     order: -1;
   }
+
+  .planning-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .planning-form {
+    order: -1;
+  }
 }
 
 @media (max-width: 600px) {
   .page-heading {
     align-items: stretch;
+  }
+
+  .month-toolbar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .month-navigation {
+    width: 100%;
+  }
+
+  .pdf-button {
+    flex: 1;
   }
 
   .add-transaction-button {
@@ -567,5 +831,189 @@ h1 {
   .form-row {
     grid-template-columns: 1fr;
     gap: 0;
+  }
+
+  .app-navigation button {
+    flex: 0 0 auto;
+    padding: 0 14px;
+  }
+
+  .planning-panel {
+    padding: 20px;
+  }
+
+  .planning-item {
+    grid-template-columns: 1fr auto;
+  }
+
+  .planning-progress,
+  .planning-amount,
+  .status-pill {
+    grid-column: 1 / -1;
+  }
+}
+
+.app-shell {
+  padding-bottom: 64px;
+}
+
+.page-heading {
+  margin-bottom: 24px;
+}
+
+.page-heading h1 {
+  letter-spacing: -0.055em;
+}
+
+.app-navigation {
+  min-height: 56px;
+  margin: 0 0 20px;
+  padding: 6px;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgb(35 58 46 / 7%);
+}
+
+.app-navigation button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 11px;
+  transition: 160ms ease;
+}
+
+.app-navigation button span {
+  font-size: 1rem;
+}
+
+.app-navigation button.active {
+  box-shadow: 0 7px 18px rgb(35 83 62 / 18%);
+}
+
+.monthly-overview,
+.transactions-panel,
+.transaction-form-card,
+.entry-prompt,
+.planning-panel {
+  border-color: rgb(213 224 214 / 85%);
+  box-shadow: 0 14px 38px rgb(44 74 59 / 7%);
+}
+
+.summary-card {
+  border: 1px solid rgb(255 255 255 / 70%);
+}
+
+.primary-button,
+.app-navigation button.active,
+.icon-button,
+.secondary-button,
+.type-option,
+.planning-actions button {
+  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.primary-button:hover,
+.secondary-button:hover,
+.icon-button:hover {
+  transform: translateY(-1px);
+}
+
+.empty-transactions {
+  min-height: 270px;
+  border-top: 0;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fafcf8, #f3f7f2);
+}
+
+.empty-icon {
+  width: 54px;
+  height: 54px;
+  margin-bottom: 14px;
+  border: 1px solid #dde9dd;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 20px rgb(44 74 59 / 8%);
+  font-size: 1.55rem;
+}
+
+.planning-item {
+  margin: 0;
+  padding: 20px 4px;
+}
+
+.planning-item:first-child {
+  border-top: 0;
+}
+
+.planning-item-main strong {
+  font-size: 1rem;
+}
+
+.planning-summary div {
+  border: 1px solid #e4ebe3;
+  background: linear-gradient(145deg, #f7faf6, #edf4ec);
+}
+
+.transaction-form-card,
+.planning-form .transaction-form-card {
+  border-radius: 18px;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  background: #fcfdfb;
+}
+
+.form-actions .primary-button,
+.form-actions .secondary-button {
+  flex: 1;
+}
+
+@media (max-width: 600px) {
+  .app-shell {
+    width: min(100% - 20px, 1120px);
+    padding-top: 24px;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .page-heading h1 {
+    font-size: 2.15rem;
+  }
+
+  .add-transaction-button {
+    min-height: 48px;
+  }
+
+  .app-navigation {
+    position: relative;
+    width: 100%;
+  }
+
+  .app-navigation button {
+    min-width: 82px;
+    flex: 1 0 82px;
+    padding: 0 8px;
+    font-size: 0.82rem;
+  }
+
+  .monthly-overview,
+  .transactions-panel,
+  .planning-panel {
+    border-radius: 16px;
+  }
+
+  .summary-card {
+    min-height: 88px;
+  }
+
+  .empty-transactions {
+    min-height: 220px;
   }
 }

@@ -6,14 +6,21 @@ import { deleteTransaction, listTransactionsForMonth, saveTransaction } from './
 import { MonthDashboard } from './features/month/MonthDashboard';
 import { TransactionForm } from './features/transactions/TransactionForm';
 import { TransactionList } from './features/transactions/TransactionList';
+import { ReceiptEntry } from './features/receipt/ReceiptEntry';
+import { stopReceiptOcr } from './features/receipt/ocr';
+import { PlanningPage } from './features/planning/PlanningPage';
+import type { PlanningType } from './domain/planning';
 
 export default function App() {
   const [monthKey, setMonthKey] = useState(() => getLocalMonthKey(new Date()));
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
+  const [receiptOpen, setReceiptOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState<Transaction | undefined>();
   const [error, setError] = useState('');
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+  const [activeView, setActiveView] = useState<'transactions' | PlanningType>('transactions');
 
   useEffect(() => {
     let isCurrent = true;
@@ -36,6 +43,10 @@ export default function App() {
     };
   }, [monthKey]);
 
+  useEffect(() => () => {
+    void stopReceiptOcr();
+  }, []);
+
   const summary = useMemo(() => calculateMonthlySummary(transactions), [transactions]);
   const today = new Date();
   const defaultDate =
@@ -43,7 +54,14 @@ export default function App() {
 
   function openNewTransaction() {
     setEditingTransaction(undefined);
+    setReceiptOpen(false);
     setFormOpen(true);
+  }
+
+  function openReceiptEntry() {
+    setEditingTransaction(undefined);
+    setFormOpen(false);
+    setReceiptOpen(true);
   }
 
   async function refreshMonth() {
@@ -61,6 +79,7 @@ export default function App() {
     }
     setEditingTransaction(undefined);
     setFormOpen(false);
+    setReceiptOpen(false);
   }
 
   async function handleDelete(transaction: Transaction) {
@@ -75,6 +94,19 @@ export default function App() {
       setError('');
     } catch {
       setError('Transaksi belum bisa dihapus. Coba lagi.');
+    }
+  }
+
+  async function handleDownloadPdf() {
+    setIsDownloadingPdf(true);
+    setError('');
+    try {
+      const { downloadMonthlyPdf } = await import('./features/reports/download-monthly-pdf');
+      await downloadMonthlyPdf(monthKey, summary, transactions);
+    } catch {
+      setError('PDF belum bisa dibuat. Coba lagi.');
+    } finally {
+      setIsDownloadingPdf(false);
     }
   }
 
@@ -93,10 +125,48 @@ export default function App() {
         </button>
       </header>
 
+      <nav className="app-navigation" aria-label="Navigasi utama">
+        <button
+          type="button"
+          className={activeView === 'transactions' ? 'active' : ''}
+          onClick={() => setActiveView('transactions')}
+        >
+          <span aria-hidden="true">◷</span> Bulanan
+        </button>
+        <button
+          type="button"
+          className={activeView === 'saving' ? 'active' : ''}
+          onClick={() => setActiveView('saving')}
+        >
+          <span aria-hidden="true">◒</span> Tabungan
+        </button>
+        <button
+          type="button"
+          className={activeView === 'dream' ? 'active' : ''}
+          onClick={() => setActiveView('dream')}
+        >
+          <span aria-hidden="true">☆</span> Impian
+        </button>
+        <button
+          type="button"
+          className={activeView === 'plan' ? 'active' : ''}
+          onClick={() => setActiveView('plan')}
+        >
+          <span aria-hidden="true">✓</span> Rencana
+        </button>
+      </nav>
+
+      {activeView !== 'transactions' ? (
+        <PlanningPage type={activeView} />
+      ) : (
+        <>
+
       <MonthDashboard
         monthKey={monthKey}
         summary={summary}
         onShiftMonth={(offset) => setMonthKey((current) => shiftMonth(current, offset))}
+        onDownloadPdf={handleDownloadPdf}
+        isDownloadingPdf={isDownloadingPdf}
       />
 
       {error && (
@@ -121,6 +191,7 @@ export default function App() {
               transactions={transactions}
               onEdit={(transaction) => {
                 setEditingTransaction(transaction);
+                setReceiptOpen(false);
                 setFormOpen(true);
               }}
               onDelete={handleDelete}
@@ -129,7 +200,13 @@ export default function App() {
         </section>
 
         <aside className="entry-column">
-          {formOpen ? (
+          {receiptOpen ? (
+            <ReceiptEntry
+              defaultDate={defaultDate}
+              onSave={handleSave}
+              onCancel={() => setReceiptOpen(false)}
+            />
+          ) : formOpen ? (
             <TransactionForm
               key={editingTransaction?.id ?? 'new-transaction'}
               transaction={editingTransaction}
@@ -148,10 +225,15 @@ export default function App() {
               <button className="secondary-button" type="button" onClick={openNewTransaction}>
                 Mulai mencatat
               </button>
+              <button className="secondary-button receipt-button" type="button" onClick={openReceiptEntry}>
+                Tambah dari foto struk
+              </button>
             </div>
           )}
         </aside>
       </div>
+        </>
+      )}
     </main>
   );
 }
