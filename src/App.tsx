@@ -38,6 +38,7 @@ import { PlanningPage } from './features/planning/PlanningPage';
 import { AccountsSection } from './features/accounts/AccountsSection';
 import { AccountForm } from './features/accounts/AccountForm';
 import { TransferForm } from './features/transfers/TransferForm';
+import { InstallPwaButton } from './features/install/InstallPwaButton';
 import { BudgetSection } from './features/budget/BudgetSection';
 import { ReportsPage } from './features/reports/ReportsPage';
 import { RecurringPage } from './features/recurring/RecurringPage';
@@ -285,6 +286,7 @@ export default function App() {
           <button className="secondary-button" type="button" onClick={openTransfer}>
             Transfer
           </button>
+          <InstallPwaButton />
           <button className="primary-button add-transaction-button" type="button" onClick={openNewTransaction}>
             <span aria-hidden="true">+</span> Tambah transaksi
           </button>

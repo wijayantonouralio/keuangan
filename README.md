@@ -35,7 +35,7 @@ Menu "Laporan" menampilkan rincian pemasukan dan pengeluaran per kategori besert
 
 ## PWA dan offline
 
-Aplikasi didukung PWA: build produksi memasang manifest dan service worker, sehingga bisa dipasang ke layar utama dan tetap membuka shell aplikasinya saat jaringan mati. Di Chrome/Edge pilih "Pasang"/"Install"; di iPhone pilih "Tambahkan ke Layar Utama" dari menu Share. Aset OCR ikut dicache setelah pertama kali dipakai. Server dev tidak mendaftarkan service worker; untuk menguji, jalankan `npm run build` lalu `npm run preview`.
+Aplikasi didukung PWA: build produksi memasang manifest dan service worker, sehingga bisa dipasang ke layar utama dan tetap membuka shell aplikasinya saat jaringan mati. Di Chrome/Edge pilih “Pasang aplikasi” di header; di iPhone tekan “Cara pasang” dan ikuti Share → Tambahkan ke Layar Utama. Aset OCR ikut dicache setelah pertama kali dipakai. Server dev tidak mendaftarkan service worker; untuk menguji, jalankan `npm run build` lalu `npm run preview`.
 
 Data tetap disimpan di browser. Memunculkan ulang atau menghapus data browser bisa menghapus catatan, jadi jalankan cadangan JSON secara rutin.
 

@@ -1908,6 +1908,59 @@ h1 {
   }
 }
 
+.install-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.install-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(20 32 25 / 45%);
+}
+
+.install-panel {
+  width: min(440px, 100%);
+  padding: 22px;
+  border: 1px solid #e2e8e0;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 80px rgb(20 32 25 / 25%);
+}
+
+.install-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.install-panel-heading h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.install-panel ol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding-left: 18px;
+  font-size: 0.9rem;
+}
+
+.install-panel .form-hint {
+  margin: 0;
+}
+
 @media (max-width: 600px) {
   .projection-panel,
   .recurring-panel {
