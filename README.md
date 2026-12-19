@@ -51,3 +51,5 @@ Data tetap disimpan di browser. Memunculkan ulang atau menghapus data browser bi
 4. Setiap push ke branch default akan membangun dan menerbitkan situs. Hasil build menyesuaikan jalur repo, misalnya `https://<user>.github.io/<repo>/`.
 
 Workflow ada di `.github/workflows/deploy-pages.yml`. Situs ini tidak memerlukan backend.
+
+Catatan: GitHub Pages gratis untuk repository publik; repository private butuh paket GitHub yang mendukung Pages. Untuk repo biasa (bukan `<user>.github.io`), situs berjalan di subfolder `<repo>/`, dan build otomatis memakai base path itu. Untuk repo `<user>.github.io`, situs di root. Jalan pertama kali: pastikan Source sudah **GitHub Actions**, lalu cek tab **Actions** sampai job deploy selesai. Data aplikasi tetap disimpan di browser, bukan di GitHub Pages.
