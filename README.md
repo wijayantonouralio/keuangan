@@ -1,6 +1,6 @@
 # Catatan Keuangan
 
-Aplikasi web pribadi untuk mencatat pemasukan dan pengeluaran bulanan. Data transaksi dan foto struk disimpan di browser.
+Aplikasi web pribadi untuk mencatat pemasukan dan pengeluaran bulanan. Setiap transaksi menyatu dengan akun (kas, bank, e-wallet, atau tabungan), dan transfer antar akun hanya memindahkan saldo, bukan pengeluaran. Data transaksi dan foto struk disimpan di browser.
 
 ## Jalankan secara lokal
 
@@ -8,6 +8,16 @@ Aplikasi web pribadi untuk mencatat pemasukan dan pengeluaran bulanan. Data tran
 npm ci
 npm run dev
 ```
+
+## Uji dan build
+
+```bash
+npm test
+npm run typecheck
+npm run build
+```
+
+Data lama tetap terbuka setelah pembaruan: transaksi yang belum punya akun otomatis masuk ke akun default "Kas".
 
 ## Terbitkan di GitHub Pages
 

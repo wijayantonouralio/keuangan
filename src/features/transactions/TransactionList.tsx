@@ -1,9 +1,11 @@
+import type { Account } from '../../domain/account';
 import type { Transaction } from '../../domain/transaction';
 import { formatRupiah } from '../../domain/money';
 import { useEffect, useState } from 'react';
 
 interface TransactionListProps {
   transactions: Transaction[];
+  accounts: Account[];
   onEdit: (transaction: Transaction) => void;
   onDelete: (transaction: Transaction) => void;
 }
@@ -33,7 +35,12 @@ function ReceiptThumbnail({ image }: { image: Blob }) {
   );
 }
 
-export function TransactionList({ transactions, onEdit, onDelete }: TransactionListProps) {
+export function TransactionList({
+  transactions,
+  accounts,
+  onEdit,
+  onDelete,
+}: TransactionListProps) {
   if (transactions.length === 0) {
     return (
       <div className="empty-transactions">
@@ -50,6 +57,7 @@ export function TransactionList({ transactions, onEdit, onDelete }: TransactionL
     <ul className="transaction-list">
       {transactions.map((transaction) => {
         const title = transaction.merchant || transaction.category;
+        const accountName = accounts.find((account) => account.id === transaction.accountId)?.name;
         return (
           <li className="transaction-item" key={transaction.id}>
             <time className="transaction-date" dateTime={transaction.date}>
@@ -59,6 +67,7 @@ export function TransactionList({ transactions, onEdit, onDelete }: TransactionL
               <strong>{title}</strong>
               <span>
                 {transaction.category}
+                {accountName ? ` · ${accountName}` : ''}
                 {transaction.note ? ` · ${transaction.note}` : ''}
               </span>
               {transaction.receiptImage && (

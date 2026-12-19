@@ -1,16 +1,23 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
+import type { Account } from '../../domain/account';
 import type { Transaction } from '../../domain/transaction';
 import type { ReceiptFields } from './parse-receipt';
 import { prepareReceiptOcr, readReceipt } from './ocr';
 import { ReceiptReviewForm } from './ReceiptReviewForm';
 
 interface ReceiptEntryProps {
+  accounts: Account[];
   defaultDate: string;
   onSave: (transaction: Transaction) => Promise<void>;
   onCancel: () => void;
 }
 
-export function ReceiptEntry({ defaultDate, onSave, onCancel }: ReceiptEntryProps) {
+export function ReceiptEntry({
+  accounts,
+  defaultDate,
+  onSave,
+  onCancel,
+}: ReceiptEntryProps) {
   const [ocrReady, setOcrReady] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
@@ -61,6 +68,7 @@ export function ReceiptEntry({ defaultDate, onSave, onCancel }: ReceiptEntryProp
     return (
       <ReceiptReviewForm
         fields={fields}
+        accounts={accounts}
         image={image}
         defaultDate={defaultDate}
         onSave={onSave}

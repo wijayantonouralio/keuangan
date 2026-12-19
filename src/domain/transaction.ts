@@ -7,6 +7,7 @@ export interface Transaction {
   /** Local calendar date in YYYY-MM-DD format. */
   date: string;
   category: string;
+  accountId: string;
   merchant?: string;
   note?: string;
   receiptImage?: Blob;

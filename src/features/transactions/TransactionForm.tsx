@@ -1,10 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { getCategoriesForType } from '../../domain/categories';
 import { getLocalDateString } from '../../domain/month';
+import type { Account } from '../../domain/account';
 import type { Transaction, TransactionType } from '../../domain/transaction';
 
 interface TransactionFormProps {
   transaction?: Transaction;
+  accounts: Account[];
   defaultDate: string;
   onSave: (transaction: Transaction) => Promise<void>;
   onCancel: () => void;
@@ -28,6 +30,7 @@ function isValidDate(value: string): boolean {
 
 export function TransactionForm({
   transaction,
+  accounts,
   defaultDate,
   onSave,
   onCancel,
@@ -37,6 +40,9 @@ export function TransactionForm({
   const [date, setDate] = useState(transaction?.date ?? defaultDate ?? getLocalDateString(new Date()));
   const [category, setCategory] = useState(
     transaction?.category ?? getCategoriesForType('expense')[0],
+  );
+  const [accountId, setAccountId] = useState(
+    transaction?.accountId ?? accounts[0]?.id ?? '',
   );
   const [merchant, setMerchant] = useState(transaction?.merchant ?? '');
   const [note, setNote] = useState(transaction?.note ?? '');
@@ -51,8 +57,9 @@ export function TransactionForm({
     setCategory(transaction?.category ?? getCategoriesForType(nextType)[0]);
     setMerchant(transaction?.merchant ?? '');
     setNote(transaction?.note ?? '');
+    setAccountId(transaction?.accountId ?? accounts[0]?.id ?? '');
     setError('');
-  }, [transaction]);
+  }, [transaction, accounts]);
 
   function handleTypeChange(nextType: TransactionType) {
     setType(nextType);
@@ -78,6 +85,10 @@ export function TransactionForm({
       setError('Pilih kategori transaksi.');
       return;
     }
+    if (!accountId) {
+      setError('Pilih akun asal uang.');
+      return;
+    }
 
     const savedTransaction: Transaction = {
       id: transaction?.id ?? crypto.randomUUID(),
@@ -85,6 +96,7 @@ export function TransactionForm({
       amount: parsedAmount,
       date,
       category,
+      accountId,
       merchant: merchant.trim() || undefined,
       note: note.trim() || undefined,
       receiptImage: transaction?.receiptImage,
@@ -152,20 +164,31 @@ export function TransactionForm({
 
         <div className="form-row">
           <label className="form-field">
-            <span>Tanggal</span>
-            <input type="date" value={date} onChange={(event) => setDate(event.target.value)} required />
-          </label>
-          <label className="form-field">
-            <span>Kategori</span>
-            <select value={category} onChange={(event) => setCategory(event.target.value)} required>
-              {getCategoriesForType(type).map((item) => (
-                <option key={item} value={item}>
-                  {item}
+            <span>Asal uang</span>
+            <select value={accountId} onChange={(event) => setAccountId(event.target.value)} required>
+              {accounts.map((account) => (
+                <option key={account.id} value={account.id}>
+                  {account.name}
                 </option>
               ))}
             </select>
           </label>
+          <label className="form-field">
+            <span>Tanggal</span>
+            <input type="date" value={date} onChange={(event) => setDate(event.target.value)} required />
+          </label>
         </div>
+
+        <label className="form-field">
+          <span>Kategori</span>
+          <select value={category} onChange={(event) => setCategory(event.target.value)} required>
+            {getCategoriesForType(type).map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <label className="form-field">
           <span>Toko atau sumber <em>Opsional</em></span>

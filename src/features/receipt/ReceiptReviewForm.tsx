@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { EXPENSE_CATEGORIES } from '../../domain/categories';
+import type { Account } from '../../domain/account';
 import type { Transaction } from '../../domain/transaction';
 
 interface ReceiptReviewFormProps {
@@ -8,6 +9,7 @@ interface ReceiptReviewFormProps {
     merchant?: string;
     amount?: number;
   };
+  accounts: Account[];
   image: Blob;
   defaultDate: string;
   onSave: (transaction: Transaction) => Promise<void>;
@@ -31,6 +33,7 @@ function isValidDate(value: string): boolean {
 
 export function ReceiptReviewForm({
   fields,
+  accounts,
   image,
   defaultDate,
   onSave,
@@ -41,6 +44,7 @@ export function ReceiptReviewForm({
   const [date, setDate] = useState(fields.date ?? defaultDate);
   const [merchant, setMerchant] = useState(fields.merchant ?? '');
   const [category, setCategory] = useState('Lainnya');
+  const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
@@ -58,6 +62,10 @@ export function ReceiptReviewForm({
       setError('Pilih tanggal struk yang valid.');
       return;
     }
+    if (!accountId) {
+      setError('Pilih akun asal uang.');
+      return;
+    }
 
     setIsSaving(true);
     try {
@@ -67,6 +75,7 @@ export function ReceiptReviewForm({
         amount: parsedAmount,
         date,
         category,
+        accountId,
         merchant: merchant.trim() || undefined,
         note: note.trim() || undefined,
         receiptImage: image,
@@ -105,18 +114,29 @@ export function ReceiptReviewForm({
 
         <div className="form-row">
           <label className="form-field">
-            <span>Tanggal</span>
-            <input type="date" value={date} onChange={(event) => setDate(event.target.value)} required />
-          </label>
-          <label className="form-field">
-            <span>Kategori</span>
-            <select value={category} onChange={(event) => setCategory(event.target.value)}>
-              {EXPENSE_CATEGORIES.map((item) => (
-                <option key={item} value={item}>{item}</option>
+            <span>Asal uang</span>
+            <select value={accountId} onChange={(event) => setAccountId(event.target.value)}>
+              {accounts.map((account) => (
+                <option key={account.id} value={account.id}>
+                  {account.name}
+                </option>
               ))}
             </select>
           </label>
+          <label className="form-field">
+            <span>Tanggal</span>
+            <input type="date" value={date} onChange={(event) => setDate(event.target.value)} required />
+          </label>
         </div>
+
+        <label className="form-field">
+          <span>Kategori</span>
+          <select value={category} onChange={(event) => setCategory(event.target.value)}>
+            {EXPENSE_CATEGORIES.map((item) => (
+              <option key={item} value={item}>{item}</option>
+            ))}
+          </select>
+        </label>
 
         <label className="form-field">
           <span>Toko atau penyedia <em>Opsional</em></span>

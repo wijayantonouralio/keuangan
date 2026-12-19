@@ -38,6 +38,14 @@ export async function getTransaction(id: string): Promise<Transaction | undefine
   return database.get('transactions', id);
 }
 
+export async function listAllTransactions(): Promise<Transaction[]> {
+  const database = await getDatabase();
+  const transactions = await database.getAll('transactions');
+  return transactions.sort(
+    (left, right) => right.date.localeCompare(left.date) || right.id.localeCompare(left.id),
+  );
+}
+
 export async function saveTransaction(transaction: Transaction): Promise<void> {
   if (!Number.isSafeInteger(transaction.amount) || transaction.amount <= 0) {
     throw new RangeError('Transaction amount must be a positive whole rupiah amount.');
@@ -47,6 +55,9 @@ export async function saveTransaction(transaction: Transaction): Promise<void> {
   }
   if (!transaction.category.trim()) {
     throw new RangeError('Transaction category is required.');
+  }
+  if (!transaction.accountId) {
+    throw new RangeError('Transaction account is required.');
   }
 
   const database = await getDatabase();
