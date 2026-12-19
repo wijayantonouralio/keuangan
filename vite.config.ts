@@ -11,4 +11,7 @@ const base =
 export default defineConfig({
   base,
   plugins: [react()],
+  server: {
+    allowedHosts: ['unit-forward-enabled-tar.trycloudflare.com', '.trycloudflare.com'],
+  },
 });
