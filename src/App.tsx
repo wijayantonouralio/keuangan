@@ -4,6 +4,7 @@ import { getLocalDateString, getLocalMonthKey, shiftMonth } from './domain/month
 import type { Account } from './domain/account';
 import type { AccountBalance } from './domain/balances';
 import { calculateBalances } from './domain/balances';
+import type { Budget } from './domain/budget';
 import type { Transaction } from './domain/transaction';
 import type { Transfer } from './domain/transfer';
 import type { PlanningType } from './domain/planning';
@@ -14,6 +15,7 @@ import {
   listTransfersForMonth,
   saveTransfer,
 } from './storage/transfers';
+import { listBudgetsForMonth, replaceBudgetsForMonth } from './storage/budgets';
 import {
   deleteTransaction,
   listAllTransactions,
@@ -29,13 +31,18 @@ import { PlanningPage } from './features/planning/PlanningPage';
 import { AccountsSection } from './features/accounts/AccountsSection';
 import { AccountForm } from './features/accounts/AccountForm';
 import { TransferForm } from './features/transfers/TransferForm';
+import { BudgetSection } from './features/budget/BudgetSection';
+import { ReportsPage } from './features/reports/ReportsPage';
+import { BackupSection } from './features/backup/BackupSection';
 
 export default function App() {
   const [monthKey, setMonthKey] = useState(() => getLocalMonthKey(new Date()));
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
+  const [allTransactions, setAllTransactions] = useState<Transaction[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [balances, setBalances] = useState<AccountBalance[]>([]);
+  const [budgets, setBudgets] = useState<Budget[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
   const [receiptOpen, setReceiptOpen] = useState(false);
@@ -45,7 +52,7 @@ export default function App() {
   const [editingAccount, setEditingAccount] = useState<Account | undefined>();
   const [error, setError] = useState('');
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
-  const [activeView, setActiveView] = useState<'transactions' | PlanningType>('transactions');
+  const [activeView, setActiveView] = useState<'transactions' | PlanningType | 'reports'>('transactions');
 
   const loadAllData = useCallback(async (targetMonthKey: string) => {
     const [
@@ -54,18 +61,22 @@ export default function App() {
       allTransfers,
       monthTransactions,
       monthTransfers,
+      monthBudgets,
     ] = await Promise.all([
       listAccounts(),
       listAllTransactions(),
       listAllTransfers(),
       listTransactionsForMonth(targetMonthKey),
       listTransfersForMonth(targetMonthKey),
+      listBudgetsForMonth(targetMonthKey),
     ]);
 
     setAccounts(accounts);
+    setAllTransactions(allTransactions);
     setBalances(calculateBalances(accounts, allTransactions, allTransfers));
     setTransactions(monthTransactions);
     setTransfers(monthTransfers);
+    setBudgets(monthBudgets);
   }, []);
 
   useEffect(() => {
@@ -137,6 +148,16 @@ export default function App() {
     setAccountFormOpen(true);
   }
 
+  function navigate(view: 'transactions' | PlanningType | 'reports') {
+    setFormOpen(false);
+    setReceiptOpen(false);
+    setTransferOpen(false);
+    setAccountFormOpen(false);
+    setEditingTransaction(undefined);
+    setEditingAccount(undefined);
+    setActiveView(view);
+  }
+
   async function refresh(targetMonthKey: string) {
     await loadAllData(targetMonthKey);
   }
@@ -170,6 +191,11 @@ export default function App() {
     await saveAccount(account);
     setAccountFormOpen(false);
     setEditingAccount(undefined);
+    await refresh(monthKey);
+  }
+
+  async function handleSaveBudgets(budgets: Budget[]) {
+    await replaceBudgetsForMonth(monthKey, budgets);
     await refresh(monthKey);
   }
 
@@ -236,36 +262,47 @@ export default function App() {
         <button
           type="button"
           className={activeView === 'transactions' ? 'active' : ''}
-          onClick={() => setActiveView('transactions')}
+          onClick={() => navigate('transactions')}
         >
           <span aria-hidden="true">◷</span> Bulanan
         </button>
         <button
           type="button"
           className={activeView === 'saving' ? 'active' : ''}
-          onClick={() => setActiveView('saving')}
+          onClick={() => navigate('saving')}
         >
           <span aria-hidden="true">◒</span> Tabungan
         </button>
         <button
           type="button"
           className={activeView === 'dream' ? 'active' : ''}
-          onClick={() => setActiveView('dream')}
+          onClick={() => navigate('dream')}
         >
           <span aria-hidden="true">☆</span> Impian
         </button>
         <button
           type="button"
           className={activeView === 'plan' ? 'active' : ''}
-          onClick={() => setActiveView('plan')}
+          onClick={() => navigate('plan')}
         >
           <span aria-hidden="true">✓</span> Rencana
         </button>
+        <button
+          type="button"
+          className={activeView === 'reports' ? 'active' : ''}
+          onClick={() => navigate('reports')}
+        >
+          <span aria-hidden="true">▤</span> Laporan
+        </button>
       </nav>
 
-      {activeView !== 'transactions' ? (
-        <PlanningPage type={activeView} />
-      ) : (
+      {activeView === 'reports' ? (
+        <ReportsPage
+          monthKey={monthKey}
+          transactions={allTransactions}
+          onShiftMonth={(offset) => setMonthKey((current) => shiftMonth(current, offset))}
+        />
+      ) : activeView === 'transactions' ? (
         <>
           {isLoading ? (
             <p className="loading-state" role="status">
@@ -290,6 +327,13 @@ export default function App() {
                 onDeleteAccount={handleDeleteAccount}
                 onDeleteTransfer={handleDeleteTransfer}
                 onTransfer={openTransfer}
+              />
+
+              <BudgetSection
+                monthKey={monthKey}
+                transactions={transactions}
+                budgets={budgets}
+                onSaveBudgets={handleSaveBudgets}
               />
 
               {error && (
@@ -380,9 +424,17 @@ export default function App() {
                   )}
                 </aside>
               </div>
+
+              <BackupSection
+                onImported={async () => {
+                  await refresh(monthKey);
+                }}
+              />
             </>
           )}
         </>
+      ) : (
+        <PlanningPage type={activeView} />
       )}
     </main>
   );

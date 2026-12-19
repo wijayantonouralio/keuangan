@@ -4,6 +4,15 @@ import { getDatabase } from './database';
 export async function listPlanning(type: PlanningType): Promise<PlanningItem[]> {
   const database = await getDatabase();
   const items = await database.getAllFromIndex('planning', 'by-type', type);
+  return sortPlanning(items);
+}
+
+export async function listAllPlanning(): Promise<PlanningItem[]> {
+  const database = await getDatabase();
+  return sortPlanning(await database.getAll('planning'));
+}
+
+function sortPlanning(items: PlanningItem[]): PlanningItem[] {
   return items.sort((left, right) => {
     const leftDate = left.targetDate ?? '';
     const rightDate = right.targetDate ?? '';

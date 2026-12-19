@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { Account } from '../domain/account';
+import type { Budget } from '../domain/budget';
 import type { Transfer } from '../domain/transfer';
 import type { Transaction } from '../domain/transaction';
 import type { PlanningItem } from '../domain/planning';
@@ -26,6 +27,11 @@ interface KauanganDatabase extends DBSchema {
     key: string;
     value: PlanningItem;
     indexes: { 'by-type': PlanningItem['type'] };
+  };
+  budgets: {
+    key: string;
+    value: Budget;
+    indexes: { 'by-month': string; 'by-category': string };
   };
 }
 
@@ -59,7 +65,7 @@ async function migrateDatabase(database: IDBPDatabase<KauanganDatabase>): Promis
 
 export function getDatabase(): Promise<IDBPDatabase<KauanganDatabase>> {
   if (!databasePromise) {
-    databasePromise = openDB<KauanganDatabase>('kauangan', 3, {
+    databasePromise = openDB<KauanganDatabase>('kauangan', 4, {
       upgrade(database, _oldVersion, _newVersion, transaction) {
         if (!database.objectStoreNames.contains('transactions')) {
           const transactions = database.createObjectStore('transactions', {
@@ -80,6 +86,11 @@ export function getDatabase(): Promise<IDBPDatabase<KauanganDatabase>> {
         if (!database.objectStoreNames.contains('planning')) {
           const planning = database.createObjectStore('planning', { keyPath: 'id' });
           planning.createIndex('by-type', 'type');
+        }
+        if (!database.objectStoreNames.contains('budgets')) {
+          const budgets = database.createObjectStore('budgets', { keyPath: 'id' });
+          budgets.createIndex('by-month', 'monthKey');
+          budgets.createIndex('by-category', 'category');
         }
 
         const transactionsStore = transaction.objectStore('transactions');

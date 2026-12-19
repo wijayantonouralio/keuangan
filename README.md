@@ -17,7 +17,15 @@ npm run typecheck
 npm run build
 ```
 
-Data lama tetap terbuka setelah pembaruan: transaksi yang belum punya akun otomatis masuk ke akun default "Kas".
+Data lama tetap terbuka setelah pembaruan: transaksi yang belum punya akun otomatis masuk ke akun default "Kas", dan database naik ke versi 4 untuk menyimpan anggaran bulanan.
+
+## Anggaran
+
+Anggaran disimpan per bulan dan per kategori pengeluaran. Isi atau ubah lewat "Atur anggaran"/"Ubah anggaran". Kategori tanpa anggaran tapi masih ada pengeluaran ditandai "Belum dianggarkan", sedangkan kategori yang pemakaiannya mencapai 80% anggaran ditandai "Perhatian" dan melewati anggaran ditandai "Melebihi".
+
+## Laporan dan cadangan
+
+Menu "Laporan" menampilkan rincian pemasukan dan pengeluaran per kategori beserta tren tiga bulan terakhir. Bagian "Backup data" mengunduh semua data (termasuk foto struk) sebagai JSON dan mengimpor cadangan dengan menggantikan data yang ada. Impor meminta konfirmasi lebih dulu karena data lama akan tertimpa.
 
 ## Terbitkan di GitHub Pages
 
