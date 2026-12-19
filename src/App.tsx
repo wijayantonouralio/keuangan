@@ -5,6 +5,11 @@ import type { Account } from './domain/account';
 import type { AccountBalance } from './domain/balances';
 import { calculateBalances } from './domain/balances';
 import type { Budget } from './domain/budget';
+import {
+  emptyTransactionFilters,
+  filterTransactions,
+  type TransactionFilters as TransactionFilterState,
+} from './domain/filters';
 import type { RecurringRule } from './domain/recurring';
 import type { Transaction } from './domain/transaction';
 import type { Transfer } from './domain/transfer';
@@ -31,6 +36,7 @@ import {
 } from './storage/transactions';
 import { MonthDashboard } from './features/month/MonthDashboard';
 import { TransactionForm } from './features/transactions/TransactionForm';
+import { TransactionFilters } from './features/transactions/TransactionFilters';
 import { TransactionList } from './features/transactions/TransactionList';
 import { ReceiptEntry } from './features/receipt/ReceiptEntry';
 import { stopReceiptOcr } from './features/receipt/ocr';
@@ -54,6 +60,12 @@ export default function App() {
   const [balances, setBalances] = useState<AccountBalance[]>([]);
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [rules, setRules] = useState<RecurringRule[]>([]);
+  const [transactionFilters, setTransactionFilters] =
+    useState<TransactionFilterState>(emptyTransactionFilters);
+  const visibleTransactions = useMemo(
+    () => filterTransactions(transactions, accounts, transactionFilters),
+    [accounts, transactionFilters, transactions],
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
   const [receiptOpen, setReceiptOpen] = useState(false);
@@ -406,20 +418,59 @@ export default function App() {
                       <p className="eyebrow">RIWAYAT</p>
                       <h2 id="transactions-title">Transaksi</h2>
                     </div>
-                    <span className="transaction-count">{transactions.length} catatan</span>
+                    <span className="transaction-count">
+                      {visibleTransactions.length} catatan
+                      {visibleTransactions.length !== transactions.length
+                        ? ` dari ${transactions.length}`
+                        : ''}
+                    </span>
                   </div>
-                  <TransactionList
-                    transactions={transactions}
-                    accounts={accounts}
-                    onEdit={(transaction) => {
-                      setEditingTransaction(transaction);
-                      setReceiptOpen(false);
-                      setTransferOpen(false);
-                      setAccountFormOpen(false);
-                      setFormOpen(true);
-                    }}
-                    onDelete={handleDelete}
-                  />
+                  {transactions.length > 0 && (
+                    <TransactionFilters
+                      filters={transactionFilters}
+                      accounts={accounts}
+                      onChange={setTransactionFilters}
+                    />
+                  )}
+                  {visibleTransactions.length === 0 ? (
+                    <div className="empty-transactions">
+                      <span className="empty-icon" aria-hidden="true">
+                        ◌
+                      </span>
+                      <h3>
+                        {transactions.length === 0
+                          ? 'Belum ada transaksi bulan ini'
+                          : 'Tidak ada transaksi yang cocok'}
+                      </h3>
+                      <p>
+                        {transactions.length === 0
+                          ? 'Catat transaksi pertamamu untuk mulai melihat ringkasan.'
+                          : 'Coba ubah kata kunci, jenis, atau akun, lalu reset filter.'}
+                      </p>
+                      {transactions.length > 0 && (
+                        <button
+                          className="secondary-button"
+                          type="button"
+                          onClick={() => setTransactionFilters(emptyTransactionFilters)}
+                        >
+                          Reset filter
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <TransactionList
+                      transactions={visibleTransactions}
+                      accounts={accounts}
+                      onEdit={(transaction) => {
+                        setEditingTransaction(transaction);
+                        setReceiptOpen(false);
+                        setTransferOpen(false);
+                        setAccountFormOpen(false);
+                        setFormOpen(true);
+                      }}
+                      onDelete={handleDelete}
+                    />
+                  )}
                 </section>
 
                 <aside className="entry-column">

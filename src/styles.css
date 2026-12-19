@@ -410,6 +410,48 @@ h1 {
   white-space: nowrap;
 }
 
+.transaction-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(120px, 0.7fr)) auto;
+  gap: 8px;
+  align-items: end;
+  margin: 0 0 14px;
+}
+
+.filter-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+  color: #526359;
+  font-size: 0.74rem;
+  font-weight: 650;
+}
+
+.filter-field input,
+.filter-field select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #dce5dc;
+  border-radius: 9px;
+  outline: none;
+  color: #26372e;
+  background: #fff;
+  font-weight: 400;
+}
+
+.filter-field input:focus,
+.filter-field select:focus {
+  border-color: #69977b;
+  box-shadow: 0 0 0 3px rgb(73 128 94 / 13%);
+}
+
+.filter-reset {
+  justify-self: end;
+  padding-bottom: 11px;
+}
+
 .transaction-list {
   margin: 0;
   padding: 0;
@@ -1959,6 +2001,20 @@ h1 {
 
 .install-panel .form-hint {
   margin: 0;
+}
+
+@media (max-width: 700px) {
+  .transaction-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filter-search {
+    grid-column: 1 / -1;
+  }
+
+  .filter-reset {
+    justify-self: start;
+  }
 }
 
 @media (max-width: 600px) {

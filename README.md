@@ -25,6 +25,10 @@ Menu "Berulang" membuat rencana pemasukan atau pengeluaran yang berulang setiap 
 
 Saat aplikasi dibuka, rencana untuk masa lalu dan bulan ini dibuat otomatis dan masuk sebagai transaksi biasa; transaksi ini juga terhitung di anggaran. Bulan depan dan seterusnya ditampilkan sebagai proyeksi sampai transaksinya terjadi, sehingga saldo tidak ikut naik atau turun sebelum uang benar-benar masuk/keluar. Hapus rencana untuk menghentikan transaksi masa depan; transaksi yang sudah tercatat tetap ada. Mengubah rencana tidak mengubah transaksi yang sudah tercatat.
 
+## Riwayat transaksi
+
+Daftar transaksi punya pencarian dan filter. Kata kunci mencocokkan kategori, catatan, merchant, nama akun, dan tanggal; filter bisa dipersempit berdasarkan jenis pemasukan/pengeluaran dan akun. Tombol Reset mengembalikan daftar ke semua transaksi bulan itu.
+
 ## Anggaran
 
 Anggaran disimpan per bulan dan per kategori pengeluaran. Isi atau ubah lewat "Atur anggaran"/"Ubah anggaran". Kategori tanpa anggaran tapi masih ada pengeluaran ditandai "Belum dianggarkan", sedangkan kategori yang pemakaiannya mencapai 80% anggaran ditandai "Perhatian" dan melewati anggaran ditandai "Melebihi".
