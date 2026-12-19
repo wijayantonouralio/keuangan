@@ -27,6 +27,12 @@ Anggaran disimpan per bulan dan per kategori pengeluaran. Isi atau ubah lewat "A
 
 Menu "Laporan" menampilkan rincian pemasukan dan pengeluaran per kategori beserta tren tiga bulan terakhir. Bagian "Backup data" mengunduh semua data (termasuk foto struk) sebagai JSON dan mengimpor cadangan dengan menggantikan data yang ada. Impor meminta konfirmasi lebih dulu karena data lama akan tertimpa.
 
+## PWA dan offline
+
+Aplikasi didukung PWA: build produksi memasang manifest dan service worker, sehingga bisa dipasang ke layar utama dan tetap membuka shell aplikasinya saat jaringan mati. Di Chrome/Edge pilih "Pasang"/"Install"; di iPhone pilih "Tambahkan ke Layar Utama" dari menu Share. Aset OCR ikut dicache setelah pertama kali dipakai. Server dev tidak mendaftarkan service worker; untuk menguji, jalankan `npm run build` lalu `npm run preview`.
+
+Data tetap disimpan di browser. Memunculkan ulang atau menghapus data browser bisa menghapus catatan, jadi jalankan cadangan JSON secara rutin.
+
 ## Terbitkan di GitHub Pages
 
 1. Buat repo GitHub dan dorong branch default dari proyek ini.
