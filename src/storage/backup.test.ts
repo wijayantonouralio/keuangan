@@ -3,7 +3,7 @@ import { parseBackup } from './backup';
 
 const validBackup = {
   app: 'kauangan',
-  schemaVersion: 1,
+  schemaVersion: 2,
   exportedAt: '2026-12-19T00:00:00.000Z',
   accounts: [{ id: 'kas', name: 'Kas', type: 'cash', openingBalance: 0 }],
   transactions: [
@@ -19,7 +19,23 @@ const validBackup = {
   transfers: [],
   planning: [],
   budgets: [],
+  recurringRules: [
+    {
+      id: 'rule-food',
+      type: 'expense',
+      amount: 50000,
+      category: 'Makanan',
+      accountId: 'kas',
+      dayOfMonth: 15,
+      startDate: '2026-12-01',
+    },
+  ],
 };
+
+const withoutRecurringRules = ({
+  recurringRules: _recurringRules,
+  ...backup
+}: typeof validBackup) => backup;
 
 describe('parseBackup', () => {
   it('parses a complete backup', () => {
@@ -29,6 +45,18 @@ describe('parseBackup', () => {
     expect(data.accounts).toHaveLength(1);
     expect(data.transactions).toHaveLength(1);
     expect(data.transactions[0].amount).toBe(25000);
+    expect(data.schemaVersion).toBe(2);
+    expect(data.recurringRules).toHaveLength(1);
+    expect(data.recurringRules[0].category).toBe('Makanan');
+  });
+
+  it('accepts an older backup without recurring rules', () => {
+    const data = parseBackup(
+      JSON.stringify({ ...withoutRecurringRules(validBackup), schemaVersion: 1 }),
+    );
+
+    expect(data.schemaVersion).toBe(2);
+    expect(data.recurringRules).toEqual([]);
   });
 
   it('accepts receipt data URLs', () => {
@@ -73,5 +101,43 @@ describe('parseBackup', () => {
         }),
       ),
     ).toThrow(/tidak valid/);
+  });
+
+  it('rejects recurring rules with an end date before the start date', () => {
+    expect(() =>
+      parseBackup(
+        JSON.stringify({
+          ...validBackup,
+          recurringRules: [
+            {
+              ...validBackup.recurringRules[0],
+              startDate: '2026-12-20',
+              endDate: '2026-12-01',
+            },
+          ],
+        }),
+      ),
+    ).toThrow(/endDate/);
+  });
+
+  it('rejects recurring rules with unknown accounts', () => {
+    expect(() =>
+      parseBackup(
+        JSON.stringify({
+          ...validBackup,
+          recurringRules: [
+            { ...validBackup.recurringRules[0], accountId: 'bank' },
+          ],
+        }),
+      ),
+    ).toThrow(/akun yang tidak ada/);
+  });
+
+  it('rejects a schema-2 backup without recurring rules', () => {
+    expect(() =>
+      parseBackup(
+        JSON.stringify({ ...withoutRecurringRules(validBackup), schemaVersion: 2 }),
+      ),
+    ).toThrow(/tidak lengkap/);
   });
 });

@@ -32,9 +32,13 @@ export async function deleteAccount(id: string): Promise<void> {
     database.countFromIndex('transfers', 'by-from', id),
     database.countFromIndex('transfers', 'by-to', id),
   ]);
+  const recurringRules = await database.getAll('recurringRules');
 
   if (transactions + sentTransfers + receivedTransfers > 0) {
     throw new Error('Akun masih dipakai transaksi atau transfer.');
+  }
+  if (recurringRules.some((rule) => rule.accountId === id)) {
+    throw new Error('Akun masih dipakai rencana berulang.');
   }
 
   await database.delete('accounts', id);

@@ -1,6 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { Account } from '../domain/account';
 import type { Budget } from '../domain/budget';
+import type { RecurringRule } from '../domain/recurring';
 import type { Transfer } from '../domain/transfer';
 import type { Transaction } from '../domain/transaction';
 import type { PlanningItem } from '../domain/planning';
@@ -32,6 +33,10 @@ interface KauanganDatabase extends DBSchema {
     key: string;
     value: Budget;
     indexes: { 'by-month': string; 'by-category': string };
+  };
+  recurringRules: {
+    key: string;
+    value: RecurringRule;
   };
 }
 
@@ -65,7 +70,7 @@ async function migrateDatabase(database: IDBPDatabase<KauanganDatabase>): Promis
 
 export function getDatabase(): Promise<IDBPDatabase<KauanganDatabase>> {
   if (!databasePromise) {
-    databasePromise = openDB<KauanganDatabase>('kauangan', 4, {
+    databasePromise = openDB<KauanganDatabase>('kauangan', 5, {
       upgrade(database, _oldVersion, _newVersion, transaction) {
         if (!database.objectStoreNames.contains('transactions')) {
           const transactions = database.createObjectStore('transactions', {
@@ -91,6 +96,9 @@ export function getDatabase(): Promise<IDBPDatabase<KauanganDatabase>> {
           const budgets = database.createObjectStore('budgets', { keyPath: 'id' });
           budgets.createIndex('by-month', 'monthKey');
           budgets.createIndex('by-category', 'category');
+        }
+        if (!database.objectStoreNames.contains('recurringRules')) {
+          database.createObjectStore('recurringRules', { keyPath: 'id' });
         }
 
         const transactionsStore = transaction.objectStore('transactions');

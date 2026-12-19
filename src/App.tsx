@@ -5,6 +5,7 @@ import type { Account } from './domain/account';
 import type { AccountBalance } from './domain/balances';
 import { calculateBalances } from './domain/balances';
 import type { Budget } from './domain/budget';
+import type { RecurringRule } from './domain/recurring';
 import type { Transaction } from './domain/transaction';
 import type { Transfer } from './domain/transfer';
 import type { PlanningType } from './domain/planning';
@@ -16,6 +17,12 @@ import {
   saveTransfer,
 } from './storage/transfers';
 import { listBudgetsForMonth, replaceBudgetsForMonth } from './storage/budgets';
+import {
+  deleteRecurringRule,
+  listRecurringRules,
+  saveRecurringRule,
+  syncRecurringTransactions,
+} from './storage/recurring';
 import {
   deleteTransaction,
   listAllTransactions,
@@ -33,6 +40,8 @@ import { AccountForm } from './features/accounts/AccountForm';
 import { TransferForm } from './features/transfers/TransferForm';
 import { BudgetSection } from './features/budget/BudgetSection';
 import { ReportsPage } from './features/reports/ReportsPage';
+import { RecurringPage } from './features/recurring/RecurringPage';
+import { ProjectionSection } from './features/recurring/ProjectionSection';
 import { BackupSection } from './features/backup/BackupSection';
 
 export default function App() {
@@ -43,6 +52,7 @@ export default function App() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [balances, setBalances] = useState<AccountBalance[]>([]);
   const [budgets, setBudgets] = useState<Budget[]>([]);
+  const [rules, setRules] = useState<RecurringRule[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
   const [receiptOpen, setReceiptOpen] = useState(false);
@@ -52,9 +62,17 @@ export default function App() {
   const [editingAccount, setEditingAccount] = useState<Account | undefined>();
   const [error, setError] = useState('');
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
-  const [activeView, setActiveView] = useState<'transactions' | PlanningType | 'reports'>('transactions');
+  const [activeView, setActiveView] = useState<
+    | 'transactions'
+    | PlanningType
+    | 'reports'
+    | 'recurring'
+  >('transactions');
 
   const loadAllData = useCallback(async (targetMonthKey: string) => {
+    const rules = await listRecurringRules();
+    await syncRecurringTransactions(rules, getLocalDateString(new Date()));
+
     const [
       accounts,
       allTransactions,
@@ -77,6 +95,7 @@ export default function App() {
     setTransactions(monthTransactions);
     setTransfers(monthTransfers);
     setBudgets(monthBudgets);
+    setRules(rules);
   }, []);
 
   useEffect(() => {
@@ -148,7 +167,7 @@ export default function App() {
     setAccountFormOpen(true);
   }
 
-  function navigate(view: 'transactions' | PlanningType | 'reports') {
+  function navigate(view: 'transactions' | PlanningType | 'reports' | 'recurring') {
     setFormOpen(false);
     setReceiptOpen(false);
     setTransferOpen(false);
@@ -196,6 +215,20 @@ export default function App() {
 
   async function handleSaveBudgets(budgets: Budget[]) {
     await replaceBudgetsForMonth(monthKey, budgets);
+    await refresh(monthKey);
+  }
+
+  async function handleSaveRecurring(rule: RecurringRule) {
+    await saveRecurringRule(rule);
+    const rules = await listRecurringRules();
+    await syncRecurringTransactions(rules, getLocalDateString(new Date()));
+    await refresh(monthKey);
+  }
+
+  async function handleDeleteRecurring(id: string) {
+    await deleteRecurringRule(id);
+    const rules = await listRecurringRules();
+    await syncRecurringTransactions(rules, getLocalDateString(new Date()));
     await refresh(monthKey);
   }
 
@@ -289,6 +322,13 @@ export default function App() {
         </button>
         <button
           type="button"
+          className={activeView === 'recurring' ? 'active' : ''}
+          onClick={() => navigate('recurring')}
+        >
+          <span aria-hidden="true">⟳</span> Berulang
+        </button>
+        <button
+          type="button"
           className={activeView === 'reports' ? 'active' : ''}
           onClick={() => navigate('reports')}
         >
@@ -300,7 +340,14 @@ export default function App() {
         <ReportsPage
           monthKey={monthKey}
           transactions={allTransactions}
+          rules={rules}
           onShiftMonth={(offset) => setMonthKey((current) => shiftMonth(current, offset))}
+        />
+      ) : activeView === 'recurring' ? (
+        <RecurringPage
+          accounts={accounts}
+          onSave={handleSaveRecurring}
+          onDelete={handleDeleteRecurring}
         />
       ) : activeView === 'transactions' ? (
         <>
@@ -334,6 +381,14 @@ export default function App() {
                 transactions={transactions}
                 budgets={budgets}
                 onSaveBudgets={handleSaveBudgets}
+              />
+
+              <ProjectionSection
+                monthKey={monthKey}
+                rules={rules}
+                transactions={allTransactions}
+                accounts={accounts}
+                onManage={() => navigate('recurring')}
               />
 
               {error && (

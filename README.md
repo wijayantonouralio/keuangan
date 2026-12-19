@@ -17,7 +17,13 @@ npm run typecheck
 npm run build
 ```
 
-Data lama tetap terbuka setelah pembaruan: transaksi yang belum punya akun otomatis masuk ke akun default "Kas", dan database naik ke versi 4 untuk menyimpan anggaran bulanan.
+Data lama tetap terbuka setelah pembaruan: transaksi yang belum punya akun otomatis masuk ke akun default "Kas", dan database naik ke versi 5 untuk menyimpan rencana transaksi berulang.
+
+## Transaksi berulang
+
+Menu "Berulang" membuat rencana pemasukan atau pengeluaran yang berulang setiap bulan. Isi jenis, jumlah, kategori, akun, tanggal (1–31), tanggal mulai, dan tanggal selesai opsional. Tanggal yang tidak ada di bulan, seperti 31 Februari, otomatis memakai tanggal terakhir bulan.
+
+Saat aplikasi dibuka, rencana untuk masa lalu dan bulan ini dibuat otomatis dan masuk sebagai transaksi biasa; transaksi ini juga terhitung di anggaran. Bulan depan dan seterusnya ditampilkan sebagai proyeksi sampai transaksinya terjadi, sehingga saldo tidak ikut naik atau turun sebelum uang benar-benar masuk/keluar. Hapus rencana untuk menghentikan transaksi masa depan; transaksi yang sudah tercatat tetap ada. Mengubah rencana tidak mengubah transaksi yang sudah tercatat.
 
 ## Anggaran
 
@@ -25,7 +31,7 @@ Anggaran disimpan per bulan dan per kategori pengeluaran. Isi atau ubah lewat "A
 
 ## Laporan dan cadangan
 
-Menu "Laporan" menampilkan rincian pemasukan dan pengeluaran per kategori beserta tren tiga bulan terakhir. Bagian "Backup data" mengunduh semua data (termasuk foto struk) sebagai JSON dan mengimpor cadangan dengan menggantikan data yang ada. Impor meminta konfirmasi lebih dulu karena data lama akan tertimpa.
+Menu "Laporan" menampilkan rincian pemasukan dan pengeluaran per kategori beserta tren tiga bulan terakhir, plus proyeksi transaksi berulang untuk bulan yang dipilih. Bagian "Backup data" mengunduh semua data (termasuk foto struk dan rencana berulang) sebagai JSON dan mengimpor cadangan dengan menggantikan data yang ada. Impor meminta konfirmasi lebih dulu karena data lama akan tertimpa.
 
 ## PWA dan offline
 
