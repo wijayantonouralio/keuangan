@@ -3,3 +3,4 @@ dist/
 .vite/
 public/ocr/
 .DS_Store
+.preview/
