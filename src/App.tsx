@@ -51,6 +51,66 @@ import { RecurringPage } from './features/recurring/RecurringPage';
 import { ProjectionSection } from './features/recurring/ProjectionSection';
 import { BackupSection } from './features/backup/BackupSection';
 
+function NavIcon({ name }: { name: 'monthly' | 'saving' | 'dream' | 'plan' | 'recurring' | 'reports' }) {
+  const props = {
+    width: 18,
+    height: 18,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.8,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+  };
+
+  switch (name) {
+    case 'monthly':
+      return (
+        <svg {...props}>
+          <rect x="3.5" y="5" width="17" height="16" rx="2" />
+          <path d="M8 3v4M16 3v4M3.5 10h17" />
+          <path d="M8 14h2M14 14h2M8 17h2" />
+        </svg>
+      );
+    case 'saving':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="14" r="7" />
+          <path d="M12 10v8M8.5 14h7" />
+          <path d="M8.5 8.5h7" />
+        </svg>
+      );
+    case 'dream':
+      return (
+        <svg {...props}>
+          <path d="M12 3.5 14 9l5.5 1.5L14 12l-1.5 4.5L12 12l-5.5-1.5L10 9z" />
+          <path d="M18.5 16.5 19 21l4.5-1.5L22 16.5" />
+        </svg>
+      );
+    case 'plan':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="m8 12 2.5 2.5L16 9.5" />
+        </svg>
+      );
+    case 'recurring':
+      return (
+        <svg {...props}>
+          <path d="M20 12a8 8 0 1 1-2.3-5.7" />
+          <path d="M20 3.5V8h-4.5" />
+        </svg>
+      );
+    case 'reports':
+      return (
+        <svg {...props}>
+          <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+        </svg>
+      );
+  }
+}
+
 export default function App() {
   const [monthKey, setMonthKey] = useState(() => getLocalMonthKey(new Date()));
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -288,10 +348,10 @@ export default function App() {
     <main className="app-shell">
       <header className="page-heading">
         <div>
-          <p className="eyebrow">KEUANGAN PRIBADI</p>
+          <p className="eyebrow">Catatan pribadi</p>
           <h1>Catatan Keuangan</h1>
           <p className="page-intro">
-            Satu tempat sederhana untuk melihat ke mana uangmu pergi.
+            Lihat pemasukan, pengeluaran, dan sisa uangmu dalam satu tempat yang mudah dibaca.
           </p>
         </div>
         <div className="header-actions">
@@ -311,42 +371,42 @@ export default function App() {
           className={activeView === 'transactions' ? 'active' : ''}
           onClick={() => navigate('transactions')}
         >
-          <span aria-hidden="true">◷</span> Bulanan
+          <NavIcon name="monthly" /> Bulanan
         </button>
         <button
           type="button"
           className={activeView === 'saving' ? 'active' : ''}
           onClick={() => navigate('saving')}
         >
-          <span aria-hidden="true">◒</span> Tabungan
+          <NavIcon name="saving" /> Tabungan
         </button>
         <button
           type="button"
           className={activeView === 'dream' ? 'active' : ''}
           onClick={() => navigate('dream')}
         >
-          <span aria-hidden="true">☆</span> Impian
+          <NavIcon name="dream" /> Impian
         </button>
         <button
           type="button"
           className={activeView === 'plan' ? 'active' : ''}
           onClick={() => navigate('plan')}
         >
-          <span aria-hidden="true">✓</span> Rencana
+          <NavIcon name="plan" /> Rencana
         </button>
         <button
           type="button"
           className={activeView === 'recurring' ? 'active' : ''}
           onClick={() => navigate('recurring')}
         >
-          <span aria-hidden="true">⟳</span> Berulang
+          <NavIcon name="recurring" /> Berulang
         </button>
         <button
           type="button"
           className={activeView === 'reports' ? 'active' : ''}
           onClick={() => navigate('reports')}
         >
-          <span aria-hidden="true">▤</span> Laporan
+          <NavIcon name="reports" /> Laporan
         </button>
       </nav>
 
@@ -435,7 +495,10 @@ export default function App() {
                   {visibleTransactions.length === 0 ? (
                     <div className="empty-transactions">
                       <span className="empty-icon" aria-hidden="true">
-                        ◌
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                          <circle cx="12" cy="12" r="8.5" />
+                          <path d="M12 8.5v7M8.5 12h7" />
+                        </svg>
                       </span>
                       <h3>
                         {transactions.length === 0
@@ -516,7 +579,11 @@ export default function App() {
                     />
                   ) : (
                     <div className="entry-prompt">
-                      <div className="prompt-icon" aria-hidden="true">＋</div>
+                      <div className="prompt-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
+                          <path d="M12 5v14M5 12h14" />
+                        </svg>
+                      </div>
                       <h2>Catat dengan cepat</h2>
                       <p>Tambah pemasukan atau pengeluaran. Catatanmu tersimpan di browser ini.</p>
                       <button className="secondary-button" type="button" onClick={openNewTransaction}>

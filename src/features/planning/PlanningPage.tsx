@@ -154,7 +154,12 @@ export function PlanningPage({ type }: PlanningPageProps) {
 
         {items.length === 0 ? (
           <div className="empty-transactions">
-            <span className="empty-icon" aria-hidden="true">◌</span>
+            <span className="empty-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M12 8.5v7M8.5 12h7" />
+            </svg>
+          </span>
             <h3>Belum ada {label.title.toLowerCase()}</h3>
             <p>Tambahkan yang pertama untuk mulai melacaknya.</p>
           </div>

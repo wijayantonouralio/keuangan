@@ -28,7 +28,7 @@ export function MonthDashboard({
     <section className="monthly-overview" aria-labelledby="month-title">
       <div className="month-toolbar">
         <div>
-          <p className="eyebrow">RINGKASAN BULANAN</p>
+          <p className="eyebrow">Ringkasan bulan</p>
           <h2 id="month-title" className="month-title">
             {formatMonth(monthKey)}
           </h2>
@@ -61,22 +61,24 @@ export function MonthDashboard({
         </div>
       </div>
 
-      <div className="summary-grid">
-        <article className="summary-card income-card">
-          <span className="summary-label">Pemasukan</span>
-          <strong>{formatRupiah(summary.income)}</strong>
-        </article>
-        <article className="summary-card expense-card">
-          <span className="summary-label">Pengeluaran</span>
-          <strong>{formatRupiah(summary.expense)}</strong>
-        </article>
-        <article className="summary-card net-card">
-          <span className="summary-label">Selisih bersih</span>
+      <div className="ledger-body">
+        <div className="ledger-balance">
+          <span className="ledger-label">Selisih bulan ini</span>
           <strong className={summary.net < 0 ? 'amount-negative' : ''}>
             {formatRupiah(summary.net)}
           </strong>
-          <span className="summary-caption">Pemasukan dikurangi pengeluaran</span>
-        </article>
+          <span className="ledger-note">Pemasukan dikurangi pengeluaran</span>
+        </div>
+        <div className="ledger-stats">
+          <div className="ledger-stat">
+            <span>Pemasukan</span>
+            <strong>{formatRupiah(summary.income)}</strong>
+          </div>
+          <div className="ledger-stat">
+            <span>Pengeluaran</span>
+            <strong>{formatRupiah(summary.expense)}</strong>
+          </div>
+        </div>
       </div>
     </section>
   );

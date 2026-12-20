@@ -75,7 +75,9 @@ export function InstallPwaButton() {
         type="button"
         onClick={handleInstall}
       >
-        <span aria-hidden="true">⤓</span>{' '}
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 3v12M7 10l5 5 5-5M4 17v2h16v-2" />
+        </svg>
         {deferredPrompt && !isIos ? 'Pasang aplikasi' : 'Cara pasang'}
       </button>
 

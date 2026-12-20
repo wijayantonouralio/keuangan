@@ -100,7 +100,12 @@ export function ReceiptEntry({
           disabled={!ocrReady || isReading}
           onChange={handleFile}
         />
-        <span className="prompt-icon" aria-hidden="true">▣</span>
+        <span className="prompt-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 3h9l4 4v14H6z" />
+            <path d="M14 3v5h5M9 13h6M9 17h4" />
+          </svg>
+        </span>
         <strong>{isReading ? `Membaca foto… ${progress}%` : 'Ambil atau pilih foto struk'}</strong>
         <small>Foto diproses di perangkat dan tidak dikirim ke server.</small>
       </label>

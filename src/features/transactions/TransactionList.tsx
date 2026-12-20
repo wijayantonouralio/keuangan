@@ -10,12 +10,13 @@ interface TransactionListProps {
   onDelete: (transaction: Transaction) => void;
 }
 
-function formatDate(value: string): string {
+function formatDateParts(value: string): { day: string; month: string } {
   const [year, month, day] = value.split('-').map(Number);
-  return new Intl.DateTimeFormat('id-ID', {
-    day: 'numeric',
-    month: 'short',
-  }).format(new Date(year, month - 1, day));
+  const date = new Date(year, month - 1, day);
+  return {
+    day: new Intl.NumberFormat('id-ID').format(day),
+    month: new Intl.DateTimeFormat('id-ID', { month: 'short' }).format(date),
+  };
 }
 
 function ReceiptThumbnail({ image }: { image: Blob }) {
@@ -45,7 +46,10 @@ export function TransactionList({
     return (
       <div className="empty-transactions">
         <span className="empty-icon" aria-hidden="true">
-          ◌
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M12 8.5v7M8.5 12h7" />
+          </svg>
         </span>
         <h3>Belum ada transaksi bulan ini</h3>
         <p>Catat transaksi pertamamu untuk mulai melihat ringkasan.</p>
@@ -58,11 +62,14 @@ export function TransactionList({
       {transactions.map((transaction) => {
         const title = transaction.merchant || transaction.category;
         const accountName = accounts.find((account) => account.id === transaction.accountId)?.name;
+        const { day, month } = formatDateParts(transaction.date);
         return (
-          <li className="transaction-item" key={transaction.id}>
+          <li className={`transaction-item ${transaction.type}`} key={transaction.id}>
             <time className="transaction-date" dateTime={transaction.date}>
-              {formatDate(transaction.date)}
+              <span className="date-day">{day}</span>
+              <span className="date-month">{month}</span>
             </time>
+            <span className={`type-dot ${transaction.type}`} aria-hidden="true" />
             <div className="transaction-description">
               <strong>{title}</strong>
               <span>

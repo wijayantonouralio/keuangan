@@ -2,6 +2,10 @@
 
 Aplikasi web pribadi untuk mencatat pemasukan dan pengeluaran bulanan. Setiap transaksi menyatu dengan akun (kas, bank, e-wallet, atau tabungan), dan transfer antar akun hanya memindahkan saldo, bukan pengeluaran. Data transaksi dan foto struk disimpan di browser.
 
+## Tampilan
+
+Antarmuka memakai nuansa kertas hangat, huruf serif untuk judul, dan Atkinson Hyperlegible untuk teks agar nyaman dibaca. Hijau tua dipakai untuk tindakan utama dan pemasukan; merah bata untuk pengeluaran dan anggaran yang melebihi. Tampilan sengaja tidak memakai kartu seragam atau gradien tebal, supaya data tetap mudah ditapak dan tidak melelahkan dilihat.
+
 ## Jalankan secara lokal
 
 ```bash
