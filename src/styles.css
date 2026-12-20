@@ -14,7 +14,7 @@
   --green-wash: #eef1e5;
   --red: #9c4032;
   --red-soft: #f4e4dd;
-  --gold: #94742f;
+  --gold: #7d6125;
   --gold-soft: #f2e7cf;
   --blue: #536974;
   --blue-soft: #e4e9ea;
@@ -224,8 +224,8 @@ a {
 
 .icon-button {
   display: grid;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   place-items: center;
   border: 1px solid var(--line-strong);
   border-radius: 10px;
@@ -347,7 +347,7 @@ a {
 }
 
 .pdf-button {
-  min-height: 42px;
+  min-height: 44px;
   white-space: nowrap;
 }
 
@@ -2331,5 +2331,16 @@ a {
 
   .install-panel {
     padding: 20px;
+  }
+
+  .text-button,
+  .transaction-actions button,
+  .account-actions button,
+  .planning-actions button,
+  .recurring-item-actions button,
+  .transfer-actions button,
+  .filter-reset {
+    min-height: 44px;
+    padding: 8px 10px;
   }
 }
