@@ -6,11 +6,13 @@ import {
 import { getLocalDateString } from '../../domain/month';
 import { formatRupiah } from '../../domain/money';
 import type { Account } from '../../domain/account';
+import type { ExpenseCategory } from '../../domain/expenseCategory';
 import { listRecurringRules } from '../../storage/recurring';
 import { RecurringRuleForm } from './RecurringRuleForm';
 
 interface RecurringPageProps {
   accounts: Account[];
+  expenseCategories: readonly ExpenseCategory[];
   onSave: (rule: RecurringRule) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
 }
@@ -24,7 +26,12 @@ function formatDate(date: string): string {
   }).format(new Date(year, month - 1, day));
 }
 
-export function RecurringPage({ accounts, onSave, onDelete }: RecurringPageProps) {
+export function RecurringPage({
+  accounts,
+  expenseCategories,
+  onSave,
+  onDelete,
+}: RecurringPageProps) {
   const [rules, setRules] = useState<RecurringRule[]>([]);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<RecurringRule | undefined>();
@@ -140,6 +147,7 @@ export function RecurringPage({ accounts, onSave, onDelete }: RecurringPageProps
           <RecurringRuleForm
             key={editing?.id ?? 'new-recurring-rule'}
             accounts={accounts}
+            expenseCategories={expenseCategories}
             rule={editing}
             onSave={onSave}
             onSaved={handleSaved}

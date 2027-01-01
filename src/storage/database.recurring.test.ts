@@ -73,16 +73,29 @@ async function seedV4Database(): Promise<void> {
 }
 
 describe('database migration', () => {
-  it('upgrades a v4 database to v5 without losing accounts, transactions, or budgets', async () => {
+  it('upgrades a v4 database to the current version', async () => {
     await seedV4Database();
 
     const database = await getDatabase();
 
-    expect(database.version).toBe(5);
+    expect(database.version).toBe(7);
     expect(database.objectStoreNames.contains('recurringRules')).toBe(true);
+    expect(database.objectStoreNames.contains('expenseCategories')).toBe(true);
     expect(await database.count('accounts')).toBe(1);
     expect(await database.count('transactions')).toBe(1);
     expect(await database.count('budgets')).toBe(1);
+
+    const categories = await database.getAll('expenseCategories');
+    expect(categories.map((category) => category.name)).toEqual([
+      'Makanan',
+      'Transportasi',
+      'Belanja',
+      'Tagihan',
+      'Kesehatan',
+      'Hiburan',
+      'Rumah',
+      'Lainnya',
+    ]);
     expect(await listRecurringRules()).toEqual([]);
 
     await database.close();

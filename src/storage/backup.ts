@@ -4,10 +4,13 @@ import type { RecurringRule } from '../domain/recurring';
 import type { PlanningItem, PlanningType, PlanStatus } from '../domain/planning';
 import type { Transfer } from '../domain/transfer';
 import type { Transaction } from '../domain/transaction';
+import type { ExpenseCategory } from '../domain/expenseCategory';
+import { createDefaultExpenseCategories } from '../domain/categories';
 import { getDatabase } from './database';
 import { listAllBudgets } from './budgets';
 import { listRecurringRules } from './recurring';
 import { listAllPlanning } from './planning';
+import { listExpenseCategories } from './expenseCategories';
 
 export interface BackupTransaction {
   id: string;
@@ -23,7 +26,7 @@ export interface BackupTransaction {
 
 export interface BackupData {
   app: 'kauangan';
-  schemaVersion: 2;
+  schemaVersion: 4;
   exportedAt: string;
   accounts: Account[];
   transactions: BackupTransaction[];
@@ -31,6 +34,7 @@ export interface BackupData {
   planning: PlanningItem[];
   budgets: Budget[];
   recurringRules: RecurringRule[];
+  expenseCategories: ExpenseCategory[];
 }
 
 interface BackupFile {
@@ -43,6 +47,7 @@ interface BackupFile {
   planning?: unknown;
   budgets?: unknown;
   recurringRules?: unknown;
+  expenseCategories?: unknown;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -251,6 +256,26 @@ function parseRecurringRule(value: unknown): RecurringRule {
   };
 }
 
+function parseExpenseCategory(value: unknown): ExpenseCategory {
+  if (!isRecord(value)) throw new Error('Data cadangan tidak valid: kategori.');
+  return {
+    id: requireString(value.id, 'expenseCategory.id'),
+    name: requireString(value.name, 'expenseCategory.name'),
+  };
+}
+
+function mergeMissingDefaultCategories(categories: ExpenseCategory[]): ExpenseCategory[] {
+  const result = [...categories];
+  const names = new Set(result.map((category) => category.name.toLocaleLowerCase('id')));
+  for (const category of createDefaultExpenseCategories()) {
+    const key = category.name.toLocaleLowerCase('id');
+    if (names.has(key)) continue;
+    result.push(category);
+    names.add(key);
+  }
+  return result;
+}
+
 function assertUniqueIds(items: unknown[], label: string): void {
   const ids = new Set<string>();
   for (const item of items) {
@@ -272,7 +297,10 @@ export function parseBackup(json: string): BackupData {
 
   if (
     !isRecord(raw) ||
-    (raw.schemaVersion !== 1 && raw.schemaVersion !== 2) ||
+    (raw.schemaVersion !== 1 &&
+      raw.schemaVersion !== 2 &&
+      raw.schemaVersion !== 3 &&
+      raw.schemaVersion !== 4) ||
     raw.app !== 'kauangan'
   ) {
     throw new Error('File bukan cadangan Catatan Keuangan.');
@@ -289,7 +317,11 @@ export function parseBackup(json: string): BackupData {
     throw new Error('Data cadangan tidak lengkap.');
   }
 
-  if (raw.schemaVersion === 2 && !Array.isArray(file.recurringRules)) {
+  if (raw.schemaVersion >= 2 && !Array.isArray(file.recurringRules)) {
+    throw new Error('Data cadangan tidak lengkap.');
+  }
+
+  if (raw.schemaVersion === 4 && !Array.isArray(file.expenseCategories)) {
     throw new Error('Data cadangan tidak lengkap.');
   }
 
@@ -301,6 +333,10 @@ export function parseBackup(json: string): BackupData {
   const recurringRules = (
     Array.isArray(file.recurringRules) ? file.recurringRules : []
   ).map(parseRecurringRule);
+  const categoryValues = Array.isArray(file.expenseCategories) ? file.expenseCategories : [];
+  const parsedCategories = categoryValues.map(parseExpenseCategory);
+  const expenseCategories =
+    raw.schemaVersion === 4 ? parsedCategories : mergeMissingDefaultCategories(parsedCategories);
 
   assertUniqueIds(accounts, 'akun');
   assertUniqueIds(transactions, 'transaksi');
@@ -308,6 +344,16 @@ export function parseBackup(json: string): BackupData {
   assertUniqueIds(planning, 'rencana');
   assertUniqueIds(budgets, 'anggaran');
   assertUniqueIds(recurringRules, 'rencana berulang');
+  assertUniqueIds(expenseCategories, 'kategori pengeluaran');
+
+  const categoryNames = new Set<string>();
+  for (const category of expenseCategories) {
+    const key = category.name.toLocaleLowerCase('id');
+    if (categoryNames.has(key)) {
+      throw new Error('Data cadangan memiliki nama kategori duplikat.');
+    }
+    categoryNames.add(key);
+  }
 
   const accountIds = new Set(accounts.map((account) => account.id));
   for (const transaction of transactions) {
@@ -328,7 +374,7 @@ export function parseBackup(json: string): BackupData {
 
   return {
     app: 'kauangan',
-    schemaVersion: 2,
+    schemaVersion: 4,
     exportedAt:
       typeof raw.exportedAt === 'string' ? raw.exportedAt : new Date().toISOString(),
     accounts,
@@ -337,6 +383,7 @@ export function parseBackup(json: string): BackupData {
     planning,
     budgets,
     recurringRules,
+    expenseCategories,
   };
 }
 
@@ -369,7 +416,7 @@ function dataUrlToBlob(dataUrl: string): Blob {
 
 export async function exportBackup(): Promise<BackupData> {
   const database = await getDatabase();
-  const [accounts, transactions, transfers, planning, budgets, recurringRules] =
+  const [accounts, transactions, transfers, planning, budgets, recurringRules, expenseCategories] =
     await Promise.all([
       database.getAll('accounts'),
       database.getAll('transactions'),
@@ -377,6 +424,7 @@ export async function exportBackup(): Promise<BackupData> {
       listAllPlanning(),
       listAllBudgets(),
       listRecurringRules(),
+      listExpenseCategories(),
     ]);
 
   const backupTransactions: BackupTransaction[] = [];
@@ -391,7 +439,7 @@ export async function exportBackup(): Promise<BackupData> {
 
   return {
     app: 'kauangan',
-    schemaVersion: 2,
+    schemaVersion: 4,
     exportedAt: new Date().toISOString(),
     accounts,
     transactions: backupTransactions,
@@ -399,6 +447,7 @@ export async function exportBackup(): Promise<BackupData> {
     planning,
     budgets,
     recurringRules,
+    expenseCategories,
   };
 }
 
@@ -426,7 +475,15 @@ export async function applyBackup(data: BackupData): Promise<void> {
 
   const database = await getDatabase();
   const writeTransaction = database.transaction(
-    ['accounts', 'transactions', 'transfers', 'planning', 'budgets', 'recurringRules'],
+    [
+      'accounts',
+      'transactions',
+      'transfers',
+      'planning',
+      'budgets',
+      'recurringRules',
+      'expenseCategories',
+    ],
     'readwrite',
   );
   const accounts = writeTransaction.objectStore('accounts');
@@ -435,6 +492,7 @@ export async function applyBackup(data: BackupData): Promise<void> {
   const planningStore = writeTransaction.objectStore('planning');
   const budgetStore = writeTransaction.objectStore('budgets');
   const recurringRuleStore = writeTransaction.objectStore('recurringRules');
+  const categoryStore = writeTransaction.objectStore('expenseCategories');
 
   await accounts.clear();
   await transactionStore.clear();
@@ -442,6 +500,7 @@ export async function applyBackup(data: BackupData): Promise<void> {
   await planningStore.clear();
   await budgetStore.clear();
   await recurringRuleStore.clear();
+  await categoryStore.clear();
 
   for (const account of data.accounts) await accounts.put(account);
   for (const transaction of transactions) await transactionStore.put(transaction);
@@ -449,6 +508,7 @@ export async function applyBackup(data: BackupData): Promise<void> {
   for (const item of data.planning) await planningStore.put(item);
   for (const budget of data.budgets) await budgetStore.put(budget);
   for (const rule of data.recurringRules) await recurringRuleStore.put(rule);
+  for (const category of data.expenseCategories) await categoryStore.put(category);
 
   await writeTransaction.done;
 }

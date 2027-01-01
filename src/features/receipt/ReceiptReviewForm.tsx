@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react';
-import { EXPENSE_CATEGORIES } from '../../domain/categories';
+import { useMemo, useState, type FormEvent } from 'react';
+import { getExpenseCategoryOptions } from '../../domain/categories';
 import type { Account } from '../../domain/account';
+import type { ExpenseCategory } from '../../domain/expenseCategory';
 import type { Transaction } from '../../domain/transaction';
 
 interface ReceiptReviewFormProps {
@@ -10,6 +11,7 @@ interface ReceiptReviewFormProps {
     amount?: number;
   };
   accounts: Account[];
+  expenseCategories: readonly ExpenseCategory[];
   image: Blob;
   defaultDate: string;
   onSave: (transaction: Transaction) => Promise<void>;
@@ -34,16 +36,23 @@ function isValidDate(value: string): boolean {
 export function ReceiptReviewForm({
   fields,
   accounts,
+  expenseCategories,
   image,
   defaultDate,
   onSave,
   onCancel,
   onBack,
 }: ReceiptReviewFormProps) {
+  const categoryOptions = useMemo(
+    () => getExpenseCategoryOptions(expenseCategories.map((category) => category.name)),
+    [expenseCategories],
+  );
+  const defaultCategory =
+    categoryOptions.includes('Lainnya') ? 'Lainnya' : (categoryOptions[0] ?? 'Lainnya');
   const [amount, setAmount] = useState(fields.amount ? String(fields.amount) : '');
   const [date, setDate] = useState(fields.date ?? defaultDate);
   const [merchant, setMerchant] = useState(fields.merchant ?? '');
-  const [category, setCategory] = useState('Lainnya');
+  const [category, setCategory] = useState(defaultCategory);
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
@@ -132,8 +141,10 @@ export function ReceiptReviewForm({
         <label className="form-field">
           <span>Kategori</span>
           <select value={category} onChange={(event) => setCategory(event.target.value)}>
-            {EXPENSE_CATEGORIES.map((item) => (
-              <option key={item} value={item}>{item}</option>
+            {categoryOptions.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
             ))}
           </select>
         </label>

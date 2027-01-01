@@ -1290,6 +1290,117 @@ a {
   margin: 4px 0 16px;
 }
 
+.budget-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.category-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-soft);
+}
+
+.category-manager .section-heading {
+  margin-bottom: 0;
+}
+
+.category-manager > .form-hint {
+  margin: 0;
+}
+
+.category-add,
+.category-rename {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+}
+
+.category-add input,
+.category-rename input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 11px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--card);
+  font: inherit;
+}
+
+.category-add input:focus,
+.category-rename input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(47, 91, 67, 0.15);
+  outline: none;
+}
+
+.category-add {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.category-manager-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.category-manager-list li {
+  border-bottom: 1px solid var(--line);
+}
+
+.category-manager-row {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.category-manager-row > span {
+  font-weight: 600;
+}
+
+.category-manager-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.category-manager-actions button {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 0.9rem;
+}
+
+.category-manager-actions button:hover {
+  color: var(--green-deep);
+  background: var(--green-wash);
+}
+
+.category-manager-actions button:last-child:hover {
+  color: var(--red);
+  background: var(--red-soft);
+}
+
+.category-rename {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  padding: 10px 0;
+}
+
 .budget-preview-total {
   display: flex;
   align-items: center;
@@ -2110,6 +2221,22 @@ a {
 
   .saving-add-actions button {
     flex: 1;
+  }
+
+  .category-add,
+  .category-rename {
+    grid-template-columns: 1fr;
+  }
+
+  .category-add .primary-button,
+  .category-rename .primary-button,
+  .category-rename .secondary-button {
+    width: 100%;
+  }
+
+  .category-manager-row {
+    align-items: flex-start;
+    flex-wrap: wrap;
   }
 
   .report-card-heading {

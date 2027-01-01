@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { getCategoriesForType } from '../../domain/categories';
 import {
   isValidCalendarDate,
@@ -7,9 +7,11 @@ import {
 } from '../../domain/recurring';
 import { getLocalDateString } from '../../domain/month';
 import type { Account } from '../../domain/account';
+import type { ExpenseCategory } from '../../domain/expenseCategory';
 
 interface RecurringRuleFormProps {
   accounts: Account[];
+  expenseCategories: readonly ExpenseCategory[];
   rule?: RecurringRule;
   onSave: (rule: RecurringRule) => Promise<void>;
   onSaved: () => void;
@@ -18,17 +20,35 @@ interface RecurringRuleFormProps {
 
 export function RecurringRuleForm({
   accounts,
+  expenseCategories,
   rule,
   onSave,
   onSaved,
   onCancel,
 }: RecurringRuleFormProps) {
+  const expenseNames = useMemo(
+    () => expenseCategories.map((category) => category.name),
+    [expenseCategories],
+  );
   const today = getLocalDateString(new Date());
   const [type, setType] = useState<'income' | 'expense'>(rule?.type ?? 'expense');
   const [amount, setAmount] = useState(rule ? String(rule.amount) : '');
   const [category, setCategory] = useState(
-    rule?.category ?? (rule?.type === 'income' ? 'Gaji' : 'Makanan'),
+    rule?.category ??
+      (rule?.type === 'income'
+        ? getCategoriesForType('income')[0]
+        : getCategoriesForType('expense', expenseNames)[0]),
   );
+  const lastCategoryByType = useRef<Record<'income' | 'expense', string>>({
+    income:
+      rule?.type === 'income' && rule.category
+        ? rule.category
+        : getCategoriesForType('income')[0],
+    expense:
+      rule?.type === 'expense' && rule.category
+        ? rule.category
+        : getCategoriesForType('expense', expenseNames)[0],
+  });
   const [accountId, setAccountId] = useState(rule?.accountId ?? accounts[0]?.id ?? '');
   const [dayOfMonth, setDayOfMonth] = useState(
     rule ? String(rule.dayOfMonth) : String(new Date().getDate()),
@@ -114,13 +134,18 @@ export function RecurringRuleForm({
     }
   }
 
+  function handleCategoryChange(value: string) {
+    setCategory(value);
+    lastCategoryByType.current[type] = value;
+  }
+
   function handleTypeChange(nextType: 'income' | 'expense') {
     setType(nextType);
-    setCategory((current) =>
-      getCategoriesForType(nextType).includes(current)
-        ? current
-        : getCategoriesForType(nextType)[0],
-    );
+    const options = getCategoriesForType(nextType, expenseNames);
+    const nextCategory = lastCategoryByType.current[nextType];
+    const resolved = options.includes(nextCategory) ? nextCategory : options[0];
+    setCategory(resolved);
+    lastCategoryByType.current[nextType] = resolved;
   }
 
   return (
@@ -164,8 +189,8 @@ export function RecurringRuleForm({
         <div className="form-row">
           <label className="form-field">
             <span>Kategori</span>
-            <select value={category} onChange={(event) => setCategory(event.target.value)}>
-              {getCategoriesForType(type).map((option) => (
+            <select value={category} onChange={(event) => handleCategoryChange(event.target.value)}>
+              {getCategoriesForType(type, expenseNames).map((option) => (
                 <option key={option} value={option}>
                   {option}
                 </option>

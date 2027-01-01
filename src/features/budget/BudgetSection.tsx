@@ -1,14 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import { calculateBudgetSummary, type Budget } from '../../domain/budget';
 import { formatRupiah } from '../../domain/money';
+import type { ExpenseCategory } from '../../domain/expenseCategory';
 import type { Transaction } from '../../domain/transaction';
 import { BudgetEditor } from './BudgetEditor';
+import { CategoryManager } from './CategoryManager';
 
 interface BudgetSectionProps {
   monthKey: string;
   transactions: Transaction[];
   budgets: Budget[];
+  categories: ExpenseCategory[];
   onSaveBudgets: (budgets: Budget[]) => Promise<void>;
+  onAddCategory: (name: string) => Promise<void>;
+  onRenameCategory: (id: string, name: string) => Promise<void>;
+  onDeleteCategory: (id: string) => Promise<void>;
 }
 
 const stateLabels: Record<string, string> = {
@@ -30,12 +36,18 @@ export function BudgetSection({
   monthKey,
   transactions,
   budgets,
+  categories,
   onSaveBudgets,
+  onAddCategory,
+  onRenameCategory,
+  onDeleteCategory,
 }: BudgetSectionProps) {
   const [editorOpen, setEditorOpen] = useState(false);
+  const [managerOpen, setManagerOpen] = useState(false);
 
   useEffect(() => {
     setEditorOpen(false);
+    setManagerOpen(false);
   }, [monthKey]);
 
   const summary = useMemo(
@@ -49,6 +61,7 @@ export function BudgetSection({
         <BudgetEditor
           monthKey={monthKey}
           budgets={budgets}
+          expenseCategories={categories.map((category) => category.name)}
           onSave={onSaveBudgets}
           onSaved={() => setEditorOpen(false)}
           onCancel={() => setEditorOpen(false)}
@@ -59,21 +72,54 @@ export function BudgetSection({
 
   return (
     <section className="budget-panel" aria-labelledby="budget-title">
+      {managerOpen && (
+        <CategoryManager
+          categories={categories}
+          onAdd={onAddCategory}
+          onRename={onRenameCategory}
+          onDelete={onDeleteCategory}
+          onClose={() => setManagerOpen(false)}
+        />
+      )}
+
       <div className="section-heading">
         <div>
           <p className="eyebrow">ANGGARAN</p>
           <h2 id="budget-title">Anggaran {formatMonth(monthKey)}</h2>
         </div>
-        <button className="secondary-button" type="button" onClick={() => setEditorOpen(true)}>
-          {budgets.length === 0 ? 'Atur anggaran' : 'Ubah anggaran'}
-        </button>
+        <div className="budget-actions">
+          <button
+            className="secondary-button"
+            type="button"
+            onClick={() => setManagerOpen((current) => !current)}
+          >
+            {managerOpen ? 'Tutup kategori' : 'Kelola kategori'}
+          </button>
+          <button
+            className="secondary-button"
+            type="button"
+            onClick={() => {
+              setManagerOpen(false);
+              setEditorOpen(true);
+            }}
+          >
+            {budgets.length === 0 ? 'Atur anggaran' : 'Ubah anggaran'}
+          </button>
+        </div>
       </div>
 
       {summary.rows.length === 0 ? (
         <div className="empty-transactions">
           <h3>Belum ada anggaran atau pengeluaran</h3>
           <p>Atur anggaran per kategori untuk melihat apakah pengeluaranmu masih dalam batas.</p>
-          <button className="primary-button" type="button" onClick={() => setEditorOpen(true)}>
+          <button
+            className="primary-button"
+            type="button"
+            onClick={() => {
+              setManagerOpen(false);
+              setEditorOpen(true);
+            }}
+          >
             Atur anggaran
           </button>
         </div>

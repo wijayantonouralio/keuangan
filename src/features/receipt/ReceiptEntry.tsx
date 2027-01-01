@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
 import type { Account } from '../../domain/account';
+import type { ExpenseCategory } from '../../domain/expenseCategory';
 import type { Transaction } from '../../domain/transaction';
 import type { ReceiptFields } from './parse-receipt';
 import { prepareReceiptOcr, readReceipt } from './ocr';
@@ -7,6 +8,7 @@ import { ReceiptReviewForm } from './ReceiptReviewForm';
 
 interface ReceiptEntryProps {
   accounts: Account[];
+  expenseCategories: readonly ExpenseCategory[];
   defaultDate: string;
   onSave: (transaction: Transaction) => Promise<void>;
   onCancel: () => void;
@@ -14,6 +16,7 @@ interface ReceiptEntryProps {
 
 export function ReceiptEntry({
   accounts,
+  expenseCategories,
   defaultDate,
   onSave,
   onCancel,
@@ -69,6 +72,7 @@ export function ReceiptEntry({
       <ReceiptReviewForm
         fields={fields}
         accounts={accounts}
+        expenseCategories={expenseCategories}
         image={image}
         defaultDate={defaultDate}
         onSave={onSave}

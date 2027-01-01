@@ -1,10 +1,12 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { createDefaultExpenseCategories } from '../domain/categories';
 import type { Account } from '../domain/account';
 import type { Budget } from '../domain/budget';
 import type { RecurringRule } from '../domain/recurring';
 import type { Transfer } from '../domain/transfer';
 import type { Transaction } from '../domain/transaction';
 import type { PlanningItem } from '../domain/planning';
+import type { ExpenseCategory } from '../domain/expenseCategory';
 
 const DEFAULT_ACCOUNT_ID = 'account-default';
 
@@ -29,6 +31,11 @@ interface KauanganDatabase extends DBSchema {
     value: PlanningItem;
     indexes: { 'by-type': PlanningItem['type'] };
   };
+  expenseCategories: {
+    key: string;
+    value: ExpenseCategory;
+    indexes: { 'by-name': string };
+  };
   budgets: {
     key: string;
     value: Budget;
@@ -42,7 +49,22 @@ interface KauanganDatabase extends DBSchema {
 
 let databasePromise: Promise<IDBPDatabase<KauanganDatabase>> | undefined;
 
+async function seedDefaultCategories(database: IDBPDatabase<KauanganDatabase>): Promise<void> {
+  const existing = await database.getAll('expenseCategories');
+  const names = new Set(existing.map((category) => category.name.toLocaleLowerCase('id')));
+  const missing = createDefaultExpenseCategories().filter(
+    (category) => !names.has(category.name.toLocaleLowerCase('id')),
+  );
+  if (missing.length === 0) return;
+
+  const transaction = database.transaction('expenseCategories', 'readwrite');
+  for (const category of missing) await transaction.store.add(category);
+  await transaction.done;
+}
+
 async function migrateDatabase(database: IDBPDatabase<KauanganDatabase>): Promise<void> {
+  await seedDefaultCategories(database);
+
   const accounts = await database.getAll('accounts');
   let defaultAccount = accounts.find((account) => account.id === DEFAULT_ACCOUNT_ID);
 
@@ -68,9 +90,16 @@ async function migrateDatabase(database: IDBPDatabase<KauanganDatabase>): Promis
   await writeTransaction.done;
 }
 
+export async function resetDatabase(): Promise<void> {
+  if (!databasePromise) return;
+  const database = await databasePromise;
+  database.close();
+  databasePromise = undefined;
+}
+
 export function getDatabase(): Promise<IDBPDatabase<KauanganDatabase>> {
   if (!databasePromise) {
-    databasePromise = openDB<KauanganDatabase>('kauangan', 5, {
+    databasePromise = openDB<KauanganDatabase>('kauangan', 7, {
       upgrade(database, _oldVersion, _newVersion, transaction) {
         if (!database.objectStoreNames.contains('transactions')) {
           const transactions = database.createObjectStore('transactions', {
@@ -91,6 +120,12 @@ export function getDatabase(): Promise<IDBPDatabase<KauanganDatabase>> {
         if (!database.objectStoreNames.contains('planning')) {
           const planning = database.createObjectStore('planning', { keyPath: 'id' });
           planning.createIndex('by-type', 'type');
+        }
+        if (!database.objectStoreNames.contains('expenseCategories')) {
+          const expenseCategories = database.createObjectStore('expenseCategories', {
+            keyPath: 'id',
+          });
+          expenseCategories.createIndex('by-name', 'name');
         }
         if (!database.objectStoreNames.contains('budgets')) {
           const budgets = database.createObjectStore('budgets', { keyPath: 'id' });

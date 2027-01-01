@@ -14,6 +14,7 @@ import type { RecurringRule } from './domain/recurring';
 import type { Transaction } from './domain/transaction';
 import type { Transfer } from './domain/transfer';
 import type { PlanningType } from './domain/planning';
+import type { ExpenseCategory } from './domain/expenseCategory';
 import { deleteAccount as deleteAccountRecord, listAccounts, saveAccount } from './storage/accounts';
 import {
   deleteTransfer,
@@ -22,6 +23,12 @@ import {
   saveTransfer,
 } from './storage/transfers';
 import { listBudgetsForMonth, replaceBudgetsForMonth } from './storage/budgets';
+import {
+  addExpenseCategory,
+  deleteExpenseCategory,
+  listExpenseCategories,
+  renameExpenseCategory,
+} from './storage/expenseCategories';
 import {
   deleteRecurringRule,
   listRecurringRules,
@@ -119,6 +126,7 @@ export default function App() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [balances, setBalances] = useState<AccountBalance[]>([]);
   const [budgets, setBudgets] = useState<Budget[]>([]);
+  const [expenseCategories, setExpenseCategories] = useState<ExpenseCategory[]>([]);
   const [rules, setRules] = useState<RecurringRule[]>([]);
   const [transactionFilters, setTransactionFilters] =
     useState<TransactionFilterState>(emptyTransactionFilters);
@@ -153,6 +161,7 @@ export default function App() {
       monthTransactions,
       monthTransfers,
       monthBudgets,
+      categories,
     ] = await Promise.all([
       listAccounts(),
       listAllTransactions(),
@@ -160,6 +169,7 @@ export default function App() {
       listTransactionsForMonth(targetMonthKey),
       listTransfersForMonth(targetMonthKey),
       listBudgetsForMonth(targetMonthKey),
+      listExpenseCategories(),
     ]);
 
     setAccounts(accounts);
@@ -168,6 +178,7 @@ export default function App() {
     setTransactions(monthTransactions);
     setTransfers(monthTransfers);
     setBudgets(monthBudgets);
+    setExpenseCategories(categories);
     setRules(rules);
   }, []);
 
@@ -288,6 +299,21 @@ export default function App() {
 
   async function handleSaveBudgets(budgets: Budget[]) {
     await replaceBudgetsForMonth(monthKey, budgets);
+    await refresh(monthKey);
+  }
+
+  async function handleAddCategory(name: string) {
+    await addExpenseCategory(name);
+    await refresh(monthKey);
+  }
+
+  async function handleRenameCategory(id: string, name: string) {
+    await renameExpenseCategory(id, name);
+    await refresh(monthKey);
+  }
+
+  async function handleDeleteCategory(id: string) {
+    await deleteExpenseCategory(id);
     await refresh(monthKey);
   }
 
@@ -420,6 +446,7 @@ export default function App() {
       ) : activeView === 'recurring' ? (
         <RecurringPage
           accounts={accounts}
+          expenseCategories={expenseCategories}
           onSave={handleSaveRecurring}
           onDelete={handleDeleteRecurring}
         />
@@ -454,7 +481,11 @@ export default function App() {
                 monthKey={monthKey}
                 transactions={transactions}
                 budgets={budgets}
+                categories={expenseCategories}
                 onSaveBudgets={handleSaveBudgets}
+                onAddCategory={handleAddCategory}
+                onRenameCategory={handleRenameCategory}
+                onDeleteCategory={handleDeleteCategory}
               />
 
               <ProjectionSection
@@ -561,6 +592,7 @@ export default function App() {
                   ) : receiptOpen ? (
                     <ReceiptEntry
                       accounts={accounts}
+                      expenseCategories={expenseCategories}
                       defaultDate={defaultDate}
                       onSave={handleSave}
                       onCancel={() => setReceiptOpen(false)}
@@ -570,6 +602,7 @@ export default function App() {
                       key={editingTransaction?.id ?? 'new-transaction'}
                       transaction={editingTransaction}
                       accounts={accounts}
+                      expenseCategories={expenseCategories}
                       defaultDate={defaultDate}
                       onSave={handleSave}
                       onCancel={() => {

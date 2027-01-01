@@ -1,11 +1,12 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { EXPENSE_CATEGORIES } from '../../domain/categories';
+import { getExpenseCategoryOptions } from '../../domain/categories';
 import { buildBudgets, type Budget } from '../../domain/budget';
 import { formatRupiah } from '../../domain/money';
 
 interface BudgetEditorProps {
   monthKey: string;
   budgets: Budget[];
+  expenseCategories: readonly string[];
   onSave: (budgets: Budget[]) => Promise<void>;
   onSaved: () => void;
   onCancel: () => void;
@@ -16,8 +17,6 @@ interface BudgetDraftRow {
   category: string;
   amount: string;
 }
-
-const CATEGORY_OPTIONS: readonly string[] = EXPENSE_CATEGORIES;
 
 function isValidMonth(monthKey: string): boolean {
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey);
@@ -31,15 +30,14 @@ function createRows(budgets: Budget[]): BudgetDraftRow[] {
   }));
 }
 
-function categoryOptions(current: string): string[] {
-  return CATEGORY_OPTIONS.includes(current)
-    ? [...CATEGORY_OPTIONS]
-    : [current, ...CATEGORY_OPTIONS];
+function categoryOptions(current: string, options: readonly string[]): string[] {
+  return options.includes(current) ? [...options] : [current, ...options];
 }
 
 export function BudgetEditor({
   monthKey,
   budgets,
+  expenseCategories,
   onSave,
   onSaved,
   onCancel,
@@ -48,8 +46,12 @@ export function BudgetEditor({
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
+  const options = useMemo(
+    () => getExpenseCategoryOptions(expenseCategories),
+    [expenseCategories],
+  );
   const usedCategories = new Set(rows.map((row) => row.category));
-  const hasFreeCategory = CATEGORY_OPTIONS.some((category) => !usedCategories.has(category));
+  const hasFreeCategory = options.some((category) => !usedCategories.has(category));
 
   const previewTotal = useMemo(() => {
     return rows.reduce((total, row) => {
@@ -72,7 +74,7 @@ export function BudgetEditor({
 
   function addRow() {
     const used = new Set(rows.map((row) => row.category));
-    const next = CATEGORY_OPTIONS.find((category) => !used.has(category));
+    const next = options.find((category) => !used.has(category));
     if (!next) return;
 
     setRows((current) => [
@@ -132,7 +134,8 @@ export function BudgetEditor({
       <form onSubmit={handleSubmit} noValidate>
         <p className="form-hint">
           Ubah kategori atau jumlah pada baris yang ada. Kosongkan jumlah atau tekan
-          Hapus untuk menghapus anggaran kategori tersebut.
+          Hapus untuk menghapus anggaran kategori tersebut. Untuk kategori baru, buka
+          Kelola kategori.
         </p>
 
         <div className="budget-editor-list">
@@ -144,7 +147,7 @@ export function BudgetEditor({
                   value={row.category}
                   onChange={(event) => updateRow(row.key, { category: event.target.value })}
                 >
-                  {categoryOptions(row.category).map((category) => (
+                  {categoryOptions(row.category, options).map((category) => (
                     <option value={category} key={category}>
                       {category}
                     </option>
@@ -184,10 +187,12 @@ export function BudgetEditor({
             onClick={addRow}
             disabled={!hasFreeCategory || isSaving}
           >
-            + Tambah kategori
+            + Tambah anggaran
           </button>
           {!hasFreeCategory && (
-            <span className="form-hint">Semua kategori sudah punya anggaran.</span>
+            <span className="form-hint">
+              Semua kategori sudah punya anggaran. Tambah kategori lewat Kelola kategori.
+            </span>
           )}
         </div>
 

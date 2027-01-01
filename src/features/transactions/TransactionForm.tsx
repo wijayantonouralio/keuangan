@@ -1,12 +1,14 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { getCategoriesForType } from '../../domain/categories';
 import { getLocalDateString } from '../../domain/month';
 import type { Account } from '../../domain/account';
+import type { ExpenseCategory } from '../../domain/expenseCategory';
 import type { Transaction, TransactionType } from '../../domain/transaction';
 
 interface TransactionFormProps {
   transaction?: Transaction;
   accounts: Account[];
+  expenseCategories: readonly ExpenseCategory[];
   defaultDate: string;
   onSave: (transaction: Transaction) => Promise<void>;
   onCancel: () => void;
@@ -31,15 +33,20 @@ function isValidDate(value: string): boolean {
 export function TransactionForm({
   transaction,
   accounts,
+  expenseCategories,
   defaultDate,
   onSave,
   onCancel,
 }: TransactionFormProps) {
+  const expenseNames = useMemo(
+    () => expenseCategories.map((category) => category.name),
+    [expenseCategories],
+  );
   const [type, setType] = useState<TransactionType>(transaction?.type ?? 'expense');
   const [amount, setAmount] = useState(transaction ? String(transaction.amount) : '');
   const [date, setDate] = useState(transaction?.date ?? defaultDate ?? getLocalDateString(new Date()));
   const [category, setCategory] = useState(
-    transaction?.category ?? getCategoriesForType('expense')[0],
+    transaction?.category ?? getCategoriesForType('expense', expenseNames)[0],
   );
   const [accountId, setAccountId] = useState(
     transaction?.accountId ?? accounts[0]?.id ?? '',
@@ -48,24 +55,67 @@ export function TransactionForm({
   const [note, setNote] = useState(transaction?.note ?? '');
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const lastCategoryByType = useRef<Record<TransactionType, string>>({
+    expense:
+      transaction?.type === 'expense' && transaction.category
+        ? transaction.category
+        : getCategoriesForType('expense', expenseNames)[0],
+    income:
+      transaction?.type === 'income' && transaction.category
+        ? transaction.category
+        : getCategoriesForType('income')[0],
+  });
+  const categoryOptions = useMemo(() => {
+    const options = getCategoriesForType(type, expenseNames);
+    return options.includes(category) ? options : [category, ...options];
+  }, [type, expenseNames, category]);
 
   useEffect(() => {
     const nextType = transaction?.type ?? 'expense';
+    const expenseCategoriesForType = getCategoriesForType('expense', expenseNames);
+    const incomeDefault = getCategoriesForType('income')[0];
+    const expenseDefault = expenseCategoriesForType[0];
+    const nextCategory =
+      nextType === 'expense'
+        ? transaction?.type === 'expense' && transaction.category
+          ? transaction.category
+          : expenseDefault
+        : transaction?.type === 'income' && transaction.category
+          ? transaction.category
+          : incomeDefault;
+
     setType(nextType);
     setAmount(transaction ? String(transaction.amount) : '');
     setDate(transaction?.date ?? defaultDate);
-    setCategory(transaction?.category ?? getCategoriesForType(nextType)[0]);
+    setCategory(nextCategory);
+    lastCategoryByType.current = {
+      expense:
+        transaction?.type === 'expense' && transaction.category
+          ? transaction.category
+          : expenseDefault,
+      income:
+        transaction?.type === 'income' && transaction.category
+          ? transaction.category
+          : incomeDefault,
+    };
     setMerchant(transaction?.merchant ?? '');
     setNote(transaction?.note ?? '');
     setAccountId(transaction?.accountId ?? accounts[0]?.id ?? '');
     setError('');
-  }, [transaction, accounts]);
+  }, [transaction, accounts, expenseNames]);
+
+  function handleCategoryChange(value: string) {
+    setCategory(value);
+    lastCategoryByType.current[type] = value;
+  }
 
   function handleTypeChange(nextType: TransactionType) {
     setType(nextType);
-    if (!getCategoriesForType(nextType).includes(category)) {
-      setCategory(getCategoriesForType(nextType)[0]);
-    }
+    const options = getCategoriesForType(nextType, expenseNames);
+    const nextCategory = lastCategoryByType.current[nextType];
+    const resolved = options.includes(nextCategory) ? nextCategory : options[0];
+    setCategory(resolved);
+    lastCategoryByType.current[nextType] = resolved;
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -181,8 +231,8 @@ export function TransactionForm({
 
         <label className="form-field">
           <span>Kategori</span>
-          <select value={category} onChange={(event) => setCategory(event.target.value)} required>
-            {getCategoriesForType(type).map((item) => (
+          <select value={category} onChange={(event) => handleCategoryChange(event.target.value)} required>
+            {categoryOptions.map((item) => (
               <option key={item} value={item}>
                 {item}
               </option>
