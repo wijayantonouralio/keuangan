@@ -1,7 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { EXPENSE_CATEGORIES } from '../../domain/categories';
-import { createBudgetId } from '../../domain/budget';
-import type { Budget } from '../../domain/budget';
+import { buildBudgets, type Budget } from '../../domain/budget';
 import { formatRupiah } from '../../domain/money';
 
 interface BudgetEditorProps {
@@ -12,8 +11,30 @@ interface BudgetEditorProps {
   onCancel: () => void;
 }
 
+interface BudgetDraftRow {
+  key: string;
+  category: string;
+  amount: string;
+}
+
+const CATEGORY_OPTIONS: readonly string[] = EXPENSE_CATEGORIES;
+
 function isValidMonth(monthKey: string): boolean {
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey);
+}
+
+function createRows(budgets: Budget[]): BudgetDraftRow[] {
+  return budgets.map((budget) => ({
+    key: budget.id,
+    category: budget.category,
+    amount: String(budget.amount),
+  }));
+}
+
+function categoryOptions(current: string): string[] {
+  return CATEGORY_OPTIONS.includes(current)
+    ? [...CATEGORY_OPTIONS]
+    : [current, ...CATEGORY_OPTIONS];
 }
 
 export function BudgetEditor({
@@ -23,20 +44,42 @@ export function BudgetEditor({
   onSaved,
   onCancel,
 }: BudgetEditorProps) {
-  const [values, setValues] = useState<Record<string, string>>(() => {
-    const initial: Record<string, string> = {};
-    for (const budget of budgets) initial[budget.category] = String(budget.amount);
-    return initial;
-  });
+  const [rows, setRows] = useState<BudgetDraftRow[]>(() => createRows(budgets));
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
+  const usedCategories = new Set(rows.map((row) => row.category));
+  const hasFreeCategory = CATEGORY_OPTIONS.some((category) => !usedCategories.has(category));
+
   const previewTotal = useMemo(() => {
-    return EXPENSE_CATEGORIES.reduce((total, category) => {
-      const amount = Number(values[category] ?? 0);
-      return total + (Number.isSafeInteger(amount) && amount > 0 ? amount : 0);
+    return rows.reduce((total, row) => {
+      const amount = Number(row.amount);
+      const isValid =
+        row.amount.trim() !== '' && Number.isSafeInteger(amount) && amount > 0;
+      return total + (isValid ? amount : 0);
     }, 0);
-  }, [values]);
+  }, [rows]);
+
+  function updateRow(key: string, patch: Partial<BudgetDraftRow>) {
+    setRows((current) =>
+      current.map((row) => (row.key === key ? { ...row, ...patch } : row)),
+    );
+  }
+
+  function removeRow(key: string) {
+    setRows((current) => current.filter((row) => row.key !== key));
+  }
+
+  function addRow() {
+    const used = new Set(rows.map((row) => row.category));
+    const next = CATEGORY_OPTIONS.find((category) => !used.has(category));
+    if (!next) return;
+
+    setRows((current) => [
+      ...current,
+      { key: `new-${crypto.randomUUID()}`, category: next, amount: '' },
+    ]);
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,29 +90,20 @@ export function BudgetEditor({
       return;
     }
 
-    const nextBudgets: Budget[] = [];
-    for (const category of EXPENSE_CATEGORIES) {
-      const raw = values[category] ?? '';
-      if (raw.trim() === '') continue;
-
-      const amount = Number(raw);
-      if (!Number.isSafeInteger(amount) || amount < 0) {
-        setError(`Nilai anggaran "${category}" harus angka bulat nol atau lebih.`);
-        return;
-      }
-      if (amount === 0) continue;
-
-      nextBudgets.push({
-        id: createBudgetId(monthKey, category),
-        monthKey,
-        category,
-        amount,
-      });
+    let nextBudgets: Budget[];
+    try {
+      nextBudgets = buildBudgets(monthKey, rows);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Anggaran belum bisa disimpan.');
+      return;
     }
 
     if (nextBudgets.length === 0) {
-      setError('Isi minimal satu kategori dengan anggaran lebih dari nol.');
-      return;
+      if (budgets.length === 0) {
+        setError('Isi minimal satu kategori dengan anggaran lebih dari nol.');
+        return;
+      }
+      if (!window.confirm('Semua anggaran bulan ini akan dihapus. Lanjutkan?')) return;
     }
 
     setIsSaving(true);
@@ -97,26 +131,64 @@ export function BudgetEditor({
 
       <form onSubmit={handleSubmit} noValidate>
         <p className="form-hint">
-          Isi anggaran per kategori pengeluaran. Kosongkan atau isi nol untuk menghapus anggaran
-          kategori tersebut.
+          Ubah kategori atau jumlah pada baris yang ada. Kosongkan jumlah atau tekan
+          Hapus untuk menghapus anggaran kategori tersebut.
         </p>
 
         <div className="budget-editor-list">
-          {EXPENSE_CATEGORIES.map((category) => (
-            <label className="form-field budget-editor-row" key={category}>
-              <span>{category}</span>
-              <input
-                type="number"
-                min="0"
-                step="1"
-                inputMode="numeric"
-                value={values[category] ?? ''}
-                onChange={(event) =>
-                  setValues((current) => ({ ...current, [category]: event.target.value }))
-                }
-              />
-            </label>
+          {rows.map((row) => (
+            <div className="budget-editor-row" key={row.key}>
+              <label className="form-field budget-editor-field">
+                <span>Kategori</span>
+                <select
+                  value={row.category}
+                  onChange={(event) => updateRow(row.key, { category: event.target.value })}
+                >
+                  {categoryOptions(row.category).map((category) => (
+                    <option value={category} key={category}>
+                      {category}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="form-field budget-editor-field">
+                <span>Jumlah (rupiah)</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputMode="numeric"
+                  value={row.amount}
+                  onChange={(event) => updateRow(row.key, { amount: event.target.value })}
+                  aria-label={`Jumlah anggaran ${row.category}`}
+                />
+              </label>
+
+              <button
+                className="secondary-button budget-editor-remove"
+                type="button"
+                onClick={() => removeRow(row.key)}
+                aria-label={`Hapus anggaran ${row.category}`}
+              >
+                Hapus
+              </button>
+            </div>
           ))}
+        </div>
+
+        <div className="budget-editor-footer">
+          <button
+            className="secondary-button"
+            type="button"
+            onClick={addRow}
+            disabled={!hasFreeCategory || isSaving}
+          >
+            + Tambah kategori
+          </button>
+          {!hasFreeCategory && (
+            <span className="form-hint">Semua kategori sudah punya anggaran.</span>
+          )}
         </div>
 
         <div className="budget-preview-total">

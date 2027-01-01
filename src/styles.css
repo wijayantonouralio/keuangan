@@ -1261,18 +1261,33 @@ a {
 
 .budget-editor-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 190px;
-  gap: 14px;
-  align-items: center;
+  grid-template-columns: minmax(0, 1.2fr) minmax(140px, 0.8fr) auto;
+  gap: 10px;
+  align-items: end;
   margin-bottom: 0;
 }
 
-.budget-editor-row > span {
-  font-size: 0.95rem;
+.budget-editor-field {
+  margin-bottom: 0;
 }
 
-.budget-editor-row input {
-  min-height: 42px;
+.budget-editor-field input,
+.budget-editor-field select {
+  min-height: 44px;
+}
+
+.budget-editor-remove {
+  min-height: 44px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.budget-editor-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 16px;
 }
 
 .budget-preview-total {
@@ -1843,6 +1858,8 @@ a {
 }
 
 .planning-actions button {
+  min-height: 44px;
+  padding: 8px 12px;
   border: 0;
   border-radius: 7px;
   color: var(--muted);
@@ -1853,6 +1870,43 @@ a {
 .planning-actions button:hover {
   color: var(--green-deep);
   background: var(--green-wash);
+}
+
+.saving-add {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card-soft);
+}
+
+.saving-add-field {
+  margin-bottom: 0;
+}
+
+.saving-add-field input {
+  min-height: 44px;
+}
+
+.saving-add-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.saving-add-actions .primary-button,
+.saving-add-actions .secondary-button {
+  min-height: 44px;
+  padding: 0 16px;
+  flex: none;
+}
+
+.saving-add-error {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 
 /* Install prompt */
@@ -2039,6 +2093,23 @@ a {
   .budget-editor-row {
     grid-template-columns: 1fr;
     gap: 6px;
+  }
+
+  .budget-editor-remove {
+    justify-self: start;
+    padding: 0 18px;
+  }
+
+  .saving-add {
+    grid-template-columns: 1fr;
+  }
+
+  .saving-add-actions {
+    justify-content: stretch;
+  }
+
+  .saving-add-actions button {
+    flex: 1;
   }
 
   .report-card-heading {

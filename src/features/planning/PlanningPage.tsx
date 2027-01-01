@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { PlanningItem, PlanningType, PlanStatus } from '../../domain/planning';
 import { formatRupiah } from '../../domain/money';
-import { deletePlanning, listPlanning, savePlanning } from '../../storage/planning';
+import { deletePlanning, listPlanning, savePlanning, addSavedAmount } from '../../storage/planning';
 
 interface PlanningPageProps {
   type: PlanningType;
@@ -29,6 +29,10 @@ export function PlanningPage({ type }: PlanningPageProps) {
   const [targetDate, setTargetDate] = useState('');
   const [status, setStatus] = useState<PlanStatus>('planned');
   const [note, setNote] = useState('');
+  const [addingId, setAddingId] = useState<string | null>(null);
+  const [addAmount, setAddAmount] = useState('');
+  const [addError, setAddError] = useState('');
+  const [isAddingAmount, setIsAddingAmount] = useState(false);
   const [error, setError] = useState('');
 
   async function refresh() {
@@ -38,6 +42,9 @@ export function PlanningPage({ type }: PlanningPageProps) {
   useEffect(() => {
     setEditing(undefined);
     setFormOpen(false);
+    setAddingId(null);
+    setAddAmount('');
+    setAddError('');
     setError('');
     void refresh();
   }, [type]);
@@ -50,11 +57,17 @@ export function PlanningPage({ type }: PlanningPageProps) {
     setTargetDate('');
     setStatus('planned');
     setNote('');
+    setAddingId(null);
+    setAddAmount('');
+    setAddError('');
     setError('');
     setFormOpen(true);
   }
 
   function openEdit(item: PlanningItem) {
+    setAddingId(null);
+    setAddAmount('');
+    setAddError('');
     setEditing(item);
     setTitle(item.title);
     setTargetAmount(item.targetAmount ? String(item.targetAmount) : '');
@@ -114,6 +127,39 @@ export function PlanningPage({ type }: PlanningPageProps) {
     if (!window.confirm(`Hapus “${item.title}”?`)) return;
     await deletePlanning(item.id);
     await refresh();
+  }
+
+  function startAdding(item: PlanningItem) {
+    setAddingId(item.id);
+    setAddAmount('');
+    setAddError('');
+  }
+
+  function cancelAdding() {
+    setAddingId(null);
+    setAddAmount('');
+    setAddError('');
+  }
+
+  async function handleAddAmount(item: PlanningItem) {
+    const amount = Number(addAmount);
+    if (!Number.isSafeInteger(amount) || amount <= 0) {
+      setAddError('Masukkan jumlah tambahan yang positif.');
+      return;
+    }
+
+    setIsAddingAmount(true);
+    setAddError('');
+    try {
+      await addSavedAmount(item.id, amount);
+      await refresh();
+      setAddingId(null);
+      setAddAmount('');
+    } catch {
+      setAddError('Tabungan belum diperbarui. Coba lagi.');
+    } finally {
+      setIsAddingAmount(false);
+    }
   }
 
   const label = labels[type];
@@ -189,6 +235,55 @@ export function PlanningPage({ type }: PlanningPageProps) {
                       </div>
                     </div>
                   )}
+                  {type === 'saving' && addingId === item.id && (
+                    <div className="saving-add">
+                      <label className="form-field saving-add-field">
+                        <span>Jumlah tambahan (rupiah)</span>
+                        <input
+                          type="number"
+                          min="1"
+                          step="1"
+                          inputMode="numeric"
+                          value={addAmount}
+                          onChange={(event) => {
+                            setAddAmount(event.target.value);
+                            setAddError('');
+                          }}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter') {
+                              event.preventDefault();
+                              void handleAddAmount(item);
+                            }
+                          }}
+                          autoFocus
+                          aria-label={`Jumlah tambahan untuk ${item.title}`}
+                        />
+                      </label>
+                      <div className="saving-add-actions">
+                        <button
+                          className="primary-button"
+                          type="button"
+                          onClick={() => void handleAddAmount(item)}
+                          disabled={isAddingAmount}
+                        >
+                          {isAddingAmount ? 'Menyimpan…' : 'Tambah'}
+                        </button>
+                        <button
+                          className="secondary-button"
+                          type="button"
+                          onClick={cancelAdding}
+                          disabled={isAddingAmount}
+                        >
+                          Batal
+                        </button>
+                      </div>
+                      {addError && (
+                        <p className="form-error saving-add-error" role="alert">
+                          {addError}
+                        </p>
+                      )}
+                    </div>
+                  )}
                   {type === 'dream' && item.targetAmount && (
                     <strong className="planning-amount">{formatRupiah(item.targetAmount)}</strong>
                   )}
@@ -198,6 +293,11 @@ export function PlanningPage({ type }: PlanningPageProps) {
                     </span>
                   )}
                   <div className="planning-actions">
+                    {type === 'saving' && (
+                      <button type="button" onClick={() => startAdding(item)}>
+                        Tambah
+                      </button>
+                    )}
                     <button type="button" onClick={() => openEdit(item)}>Ubah</button>
                     <button type="button" onClick={() => void handleDelete(item)}>Hapus</button>
                   </div>
@@ -240,7 +340,7 @@ export function PlanningPage({ type }: PlanningPageProps) {
                   </label>
                   {type === 'saving' && (
                     <label className="form-field">
-                      <span>Sudah ditabung</span>
+                      <span>Total sudah ditabung</span>
                       <input type="number" min="0" step="1" inputMode="numeric" value={savedAmount} onChange={(event) => setSavedAmount(event.target.value)} />
                     </label>
                   )}

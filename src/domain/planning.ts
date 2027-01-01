@@ -11,3 +11,14 @@ export interface PlanningItem {
   status?: PlanStatus;
   note?: string;
 }
+
+export function addToSavedAmount(item: PlanningItem, amount: number): PlanningItem {
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    throw new RangeError('Jumlah tambahan harus angka bulat positif.');
+  }
+
+  return {
+    ...item,
+    savedAmount: (item.savedAmount ?? 0) + amount,
+  };
+}

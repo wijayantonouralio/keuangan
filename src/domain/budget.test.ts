@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateBudgetSummary } from './budget';
+import { buildBudgets, calculateBudgetSummary } from './budget';
 
 function transaction(
   type: 'income' | 'expense',
@@ -13,6 +13,42 @@ function transaction(
 function budget(monthKey: string, category: string, amount: number) {
   return { monthKey, category, amount };
 }
+
+describe('buildBudgets', () => {
+  it('builds positive budgets and skips empty or zero rows', () => {
+    const budgets = buildBudgets('2026-12', [
+      { category: 'Makanan', amount: '100000' },
+      { category: 'Transportasi', amount: '' },
+      { category: 'Belanja', amount: 0 },
+      { category: 'Tagihan', amount: 50000 },
+    ]);
+
+    expect(budgets).toEqual([
+      { id: '2026-12::Makanan', monthKey: '2026-12', category: 'Makanan', amount: 100_000 },
+      { id: '2026-12::Tagihan', monthKey: '2026-12', category: 'Tagihan', amount: 50_000 },
+    ]);
+  });
+
+  it('rejects negative, decimal, and duplicate categories', () => {
+    expect(() => buildBudgets('2026-12', [{ category: 'Makanan', amount: -1 }])).toThrow(RangeError);
+    expect(() => buildBudgets('2026-12', [{ category: 'Makanan', amount: 1.5 }])).toThrow(RangeError);
+    expect(() =>
+      buildBudgets('2026-12', [
+        { category: 'Makanan', amount: 100_000 },
+        { category: 'Makanan', amount: 200_000 },
+      ]),
+    ).toThrow(/satu anggaran/);
+  });
+
+  it('returns no budgets when every row is empty or zero', () => {
+    expect(
+      buildBudgets('2026-12', [
+        { category: 'Makanan', amount: '' },
+        { category: 'Transportasi', amount: 0 },
+      ]),
+    ).toEqual([]);
+  });
+});
 
 describe('calculateBudgetSummary', () => {
   it('returns an empty summary when there is no budget or spending', () => {

@@ -1,4 +1,4 @@
-import type { PlanningItem, PlanningType } from '../domain/planning';
+import { addToSavedAmount, type PlanningItem, type PlanningType } from '../domain/planning';
 import { getDatabase } from './database';
 
 export async function listPlanning(type: PlanningType): Promise<PlanningItem[]> {
@@ -38,4 +38,14 @@ export async function savePlanning(item: PlanningItem): Promise<void> {
 export async function deletePlanning(id: string): Promise<void> {
   const database = await getDatabase();
   await database.delete('planning', id);
+}
+
+export async function addSavedAmount(id: string, amount: number): Promise<PlanningItem> {
+  const database = await getDatabase();
+  const item = await database.get('planning', id);
+  if (!item) throw new Error('Planning item not found.');
+
+  const updated = addToSavedAmount(item, amount);
+  await database.put('planning', updated);
+  return updated;
 }
